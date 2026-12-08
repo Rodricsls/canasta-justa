@@ -1,0 +1,60 @@
+{
+  "grupo_id": 101,
+  "nombre": "Leche entera La Vaquita 1 L",
+  "marca": "La Vaquita",
+  "categoria": "abarrotes",
+  "presentacion": "1 L",
+  "imagen_url": null,
+  "precios": [
+    {
+      "cadena_id": "walmart",
+      "producto_id": 11,
+      "nombre_en_cadena": "Leche Entera La Vaquita 1000 ml",
+      "precio": 13.5,
+      "precio_regular": null,
+      "precio_unitario": 13.5,
+      "unidad_referencia": "litro",
+      "disponible": true,
+      "url": null,
+      "fecha": "2026-12-10"
+    },
+    {
+      "cadena_id": "latorre",
+      "producto_id": 21,
+      "nombre_en_cadena": "La Vaquita leche entera 1L",
+      "precio": 12.95,
+      "precio_regular": null,
+      "precio_unitario": 12.95,
+      "unidad_referencia": "litro",
+      "disponible": true,
+      "url": null,
+      "fecha": "2026-12-10"
+    }
+  ],
+  "historial": [
+    {
+      "cadena_id": "walmart",
+      "fecha": "2026-12-08",
+      "precio": 13.95,
+      "precio_regular": null
+    },
+    {
+      "cadena_id": "walmart",
+      "fecha": "2026-12-09",
+      "precio": 13.5,
+      "precio_regular": 13.95
+    },
+    {
+      "cadena_id": "latorre",
+      "fecha": "2026-12-08",
+      "precio": 12.95,
+      "precio_regular": null
+    },
+    {
+      "cadena_id": "latorre",
+      "fecha": "2026-12-09",
+      "precio": 12.95,
+      "precio_regular": null
+    }
+  ]
+}

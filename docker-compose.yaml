@@ -1,0 +1,88 @@
+# Todo el sistema con un solo comando:   cp .env.example .env   (y llenar los secretos)
+#                                        docker compose up --build
+# web http://localhost:8080 · api http://localhost:8000/docs · mlflow http://localhost:5000
+# El worker (scrapers) no arranca solo:  docker compose run --rm worker
+# Carril dueño: Nube y datos.
+
+name: canasta-justa
+
+x-db-url: &db-url postgresql://${POSTGRES_USER:-canasta}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}@postgres:5432/${POSTGRES_DB:-canasta}
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-canasta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-canasta}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      - ./db/esquema.sql:/canasta/esquema.sql:ro
+      - ./db/datos:/canasta/datos:ro
+      - ./infra/local/postgres-init.sh:/docker-entrypoint-initdb.d/10-canasta.sh:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DATABASE_URL: *db-url
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-2.5-flash-lite}
+      OPENROUTER_MODEL_VISION: ${OPENROUTER_MODEL_VISION:-google/gemini-2.5-flash-lite}
+      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL:-intfloat/multilingual-e5-small}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      RATE_LIMIT_POR_MINUTO: ${RATE_LIMIT_POR_MINUTO:-30}
+      UMBRAL_VARIACION: ${UMBRAL_VARIACION:-0.05}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      EVALUACION_HABILITADA: ${EVALUACION_HABILITADA:-true}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_URL: ${API_URL:-http://localhost:8000}
+      MODO_DATOS: ${MODO_DATOS:-real}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts "localhost:*,127.0.0.1:*,mlflow:*,mlflow"
+    volumes:
+      - datos-mlflow:/mlflow
+    ports:
+      - "5000:5000"
+
+  worker:
+    build: ./worker
+    profiles: ["worker"]
+    environment:
+      DATABASE_URL: *db-url
+      CADENAS_ACTIVAS: ${CADENAS_ACTIVAS:-}
+      SCRAPER_USER_AGENT: ${SCRAPER_USER_AGENT:-CanastaJustaBot/1.0}
+      SCRAPER_PAUSA_SEGUNDOS: ${SCRAPER_PAUSA_SEGUNDOS:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  datos-postgres:
+  datos-mlflow:

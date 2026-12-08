@@ -1,0 +1,129 @@
+# Despliegue a Azure. Solo en main (código ya revisado) y con aprobación manual en el ambiente
+# "produccion". Autenticación por OIDC con la identidad creada en infra/bootstrap: no hay
+# contraseñas ni claves guardadas en GitHub.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_IN_AUTOMATION: "true"
+  TF_VAR_acr_nombre: ${{ vars.ACR_NOMBRE }}
+  TF_VAR_sufijo: ${{ vars.SUFIJO }}
+  TF_VAR_grupo_recursos: ${{ vars.GRUPO_RECURSOS }}
+  TF_VAR_correo_alertas: ${{ vars.CORREO_ALERTAS }}
+  TF_VAR_imagen_tag: ${{ github.sha }}
+
+jobs:
+  construir:
+    name: Construir y publicar imágenes
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name "${{ vars.ACR_NOMBRE }}"
+      - name: Construir y subir (etiqueta = commit)
+        run: |
+          registro="${{ vars.ACR_NOMBRE }}.azurecr.io"
+          docker build -t "$registro/canasta-api:${GITHUB_SHA}" -f api/Dockerfile .
+          docker build -t "$registro/canasta-web:${GITHUB_SHA}" web
+          docker build -t "$registro/canasta-worker:${GITHUB_SHA}" worker
+          for img in api web worker; do docker push "$registro/canasta-$img:${GITHUB_SHA}"; done
+
+  plan:
+    name: terraform plan
+    needs: construir
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+      - name: terraform init
+        run: >
+          terraform init -input=false
+          -backend-config="resource_group_name=${{ vars.TFSTATE_GRUPO }}"
+          -backend-config="storage_account_name=${{ vars.TFSTATE_CUENTA }}"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=canasta-justa.tfstate"
+          -backend-config="use_azuread_auth=true"
+      # El plan se muestra en el log para revisarlo antes de aprobar. No se sube como
+      # artefacto: un plan guardado contiene valores sensibles en texto plano.
+      - run: terraform plan -input=false -lock=false -no-color
+
+  aplicar:
+    name: terraform apply (aprobación manual)
+    needs: plan
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ steps.salidas.outputs.url_web }}
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: terraform init
+        run: >
+          terraform init -input=false
+          -backend-config="resource_group_name=${{ vars.TFSTATE_GRUPO }}"
+          -backend-config="storage_account_name=${{ vars.TFSTATE_CUENTA }}"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=canasta-justa.tfstate"
+          -backend-config="use_azuread_auth=true"
+      - run: terraform apply -input=false -auto-approve -no-color
+      - name: Salidas
+        id: salidas
+        run: |
+          echo "url_web=$(terraform output -raw url_web)" >> "$GITHUB_OUTPUT"
+          echo "url_api=$(terraform output -raw url_api)" >> "$GITHUB_OUTPUT"
+          echo "job_migrar=$(terraform output -raw job_migrar)" >> "$GITHUB_OUTPUT"
+      - name: Aplicar esquema de la base (job migrar)
+        run: |
+          grupo="${{ vars.GRUPO_RECURSOS }}"; job="${{ steps.salidas.outputs.job_migrar }}"
+          ejecucion=$(az containerapp job start -n "$job" -g "$grupo" --query name -o tsv)
+          for _ in $(seq 1 60); do
+            estado=$(az containerapp job execution show -n "$job" -g "$grupo" --job-execution-name "$ejecucion" --query properties.status -o tsv)
+            echo "migrar: $estado"
+            case "$estado" in Succeeded) exit 0 ;; Failed|Stopped|Degraded) exit 1 ;; esac
+            sleep 10
+          done
+          exit 1
+      - name: Verificar /health
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS "${{ steps.salidas.outputs.url_api }}/health"; then exit 0; fi
+            sleep 10
+          done
+          exit 1

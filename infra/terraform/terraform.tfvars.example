@@ -1,0 +1,5 @@
+# Solo para correr Terraform a mano. En el pipeline estos valores vienen de variables de GitHub.
+acr_nombre     = "acrcanastaxxxxx"
+sufijo         = "xxxxx"
+imagen_tag     = "<sha del commit>"
+correo_alertas = ""

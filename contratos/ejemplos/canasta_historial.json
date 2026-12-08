@@ -1,0 +1,36 @@
+[
+  {
+    "fecha": "2026-12-10",
+    "tienda_unica": {
+      "cadena_id": "latorre",
+      "total_comparable": 53.5
+    },
+    "por_cadena": [
+      {
+        "cadena_id": "walmart",
+        "total_comparable": 56.15
+      },
+      {
+        "cadena_id": "latorre",
+        "total_comparable": 53.5
+      }
+    ]
+  },
+  {
+    "fecha": "2026-12-09",
+    "tienda_unica": {
+      "cadena_id": "walmart",
+      "total_comparable": 55.8
+    },
+    "por_cadena": [
+      {
+        "cadena_id": "walmart",
+        "total_comparable": 55.8
+      },
+      {
+        "cadena_id": "latorre",
+        "total_comparable": 57.1
+      }
+    ]
+  }
+]

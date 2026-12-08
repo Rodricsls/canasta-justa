@@ -1,0 +1,2 @@
+# Versiones fijas. El carril Nube y datos agrega aquí lo que necesite (httpx, selectolax...).
+psycopg[binary]==3.2.13

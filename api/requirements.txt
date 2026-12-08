@@ -1,0 +1,5 @@
+# Versiones fijas. El carril Backend agrega aquí lo que necesite (LangChain, embeddings...).
+fastapi==0.163.0
+uvicorn==0.54.0
+pydantic==2.14.3
+psycopg[binary]==3.2.13

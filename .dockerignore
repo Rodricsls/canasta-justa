@@ -1,0 +1,6 @@
+# Contexto de la imagen de la api (raíz del repo): solo api/ y db/esquema.sql
+*
+!api/requirements.txt
+!api/app/
+!db/esquema.sql
+**/__pycache__

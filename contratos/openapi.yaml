@@ -1,0 +1,429 @@
+openapi: 3.1.0
+info:
+  title: Canasta Justa API
+  version: "1.1.0"
+  description: >
+    Contrato v1.1 (2026-12-07; v1.1 agrega `uso`, ADR-011). Montos en quetzales con 2 decimales; fechas AAAA-MM-DD.
+    La IA interpreta listas y fotos; todos los montos los calcula el código.
+    Errores: 404 recurso inexistente, 422 solicitud inválida (campo `detail` legible),
+    429 límite de solicitudes, 503 servicio de IA no disponible.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Estado del servicio y sus dependencias
+      responses:
+        "200":
+          description: ok o degradado
+          content: {application/json: {schema: {$ref: "#/components/schemas/Salud"}}}
+  /cadenas:
+    get:
+      summary: Cadenas disponibles
+      responses:
+        "200":
+          description: Lista de cadenas
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Cadena"}}}}
+  /productos/buscar:
+    get:
+      summary: Busca productos por nombre (semántica + texto)
+      parameters:
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 2, maxLength: 100}}
+        - {name: limite, in: query, schema: {type: integer, minimum: 1, maximum: 30, default: 10}}
+      responses:
+        "200":
+          description: Grupos encontrados con su precio en cada cadena
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/GrupoResumen"}}}}
+        "422": {$ref: "#/components/responses/Invalida"}
+  /productos/{grupo_id}:
+    get:
+      summary: Detalle de un producto (grupo) con precios por cadena e historial
+      parameters:
+        - {name: grupo_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200":
+          description: Detalle
+          content: {application/json: {schema: {$ref: "#/components/schemas/GrupoDetalle"}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /imagen/identificar:
+    post:
+      summary: Identifica un producto por foto (top 3)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [foto]
+              properties:
+                foto: {type: string, format: binary, description: "JPEG o PNG, máximo 5 MB"}
+      responses:
+        "200":
+          description: Candidatos (lista vacía si no se reconoce)
+          content: {application/json: {schema: {$ref: "#/components/schemas/ResultadoImagen"}}}
+        "422": {$ref: "#/components/responses/Invalida"}
+        "503": {$ref: "#/components/responses/IANoDisponible"}
+  /cotizaciones:
+    post:
+      summary: Cotiza una lista en lenguaje natural o una lista de productos (sin guardar)
+      description: >
+        Enviar `lista` (texto libre, usa IA) o `items` (productos ya identificados, sin IA;
+        para re-cotizar tras elegir ambiguos o cotizar una canasta). Exactamente uno de los dos.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SolicitudCotizacion"}}}
+      responses:
+        "200":
+          description: Cotización
+          content: {application/json: {schema: {$ref: "#/components/schemas/Cotizacion"}}}
+        "422": {$ref: "#/components/responses/Invalida"}
+        "429": {$ref: "#/components/responses/Limite"}
+        "503": {$ref: "#/components/responses/IANoDisponible"}
+  /canastas:
+    post:
+      summary: Crea una canasta guardada (devuelve su id = enlace privado)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/CanastaNueva"}}}
+      responses:
+        "201":
+          description: Canasta creada
+          content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}
+        "422": {$ref: "#/components/responses/Invalida"}
+  /canastas/{canasta_id}:
+    parameters:
+      - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Obtiene una canasta
+      responses:
+        "200": {description: Canasta, content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+    patch:
+      summary: Cambia nombre o cadenas excluidas
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/CanastaCambios"}}}
+      responses:
+        "200": {description: Canasta, content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+        "422": {$ref: "#/components/responses/Invalida"}
+    delete:
+      summary: Borra la canasta
+      responses:
+        "204": {description: Borrada}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /canastas/{canasta_id}/items:
+    parameters:
+      - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: Agrega un producto (si ya está, suma la cantidad)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ItemEntrada"}}}
+      responses:
+        "200": {description: Canasta, content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+        "422": {$ref: "#/components/responses/Invalida"}
+  /canastas/{canasta_id}/items/{item_id}:
+    parameters:
+      - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: item_id, in: path, required: true, schema: {type: integer}}
+    patch:
+      summary: Cambia la cantidad de un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [cantidad], properties: {cantidad: {type: integer, minimum: 1, maximum: 99}}}
+      responses:
+        "200": {description: Canasta, content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+    delete:
+      summary: Quita un producto
+      responses:
+        "200": {description: Canasta, content: {application/json: {schema: {$ref: "#/components/schemas/Canasta"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /canastas/{canasta_id}/cotizacion:
+    get:
+      summary: Cotiza la canasta con los precios más recientes
+      parameters:
+        - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: Cotización, content: {application/json: {schema: {$ref: "#/components/schemas/Cotizacion"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /canastas/{canasta_id}/historial:
+    get:
+      summary: Cotizaciones diarias guardadas de la canasta (más reciente primero)
+      parameters:
+        - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: Historial
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/PuntoHistorial"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /canastas/{canasta_id}/avisos:
+    get:
+      summary: Avisos de la recotización diaria (más reciente primero)
+      parameters:
+        - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: Avisos
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Aviso"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /canastas/{canasta_id}/avisos/{aviso_id}:
+    patch:
+      summary: Marca un aviso como leído o no leído
+      parameters:
+        - {name: canasta_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: aviso_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [leido], properties: {leido: {type: boolean}}}
+      responses:
+        "200": {description: Aviso, content: {application/json: {schema: {$ref: "#/components/schemas/Aviso"}}}}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+  /reportes:
+    post:
+      summary: Reporta un precio o emparejamiento incorrecto (opcional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo, grupo_id]
+              properties:
+                tipo: {type: string, enum: [precio, emparejamiento]}
+                grupo_id: {type: integer}
+                cadena_id: {type: string}
+                comentario: {type: string, maxLength: 500}
+      responses:
+        "201": {description: Registrado}
+        "422": {$ref: "#/components/responses/Invalida"}
+components:
+  responses:
+    Invalida:
+      description: Solicitud inválida
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    NoEncontrado:
+      description: No existe
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Limite:
+      description: Demasiadas solicitudes
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    IANoDisponible:
+      description: El servicio de IA no respondió; reintentar
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+  schemas:
+    Error:
+      type: object
+      required: [detail]
+      properties: {detail: {type: string}}
+    Salud:
+      type: object
+      required: [estado, dependencias]
+      properties:
+        estado: {type: string, enum: [ok, degradado]}
+        motivo: {type: string}
+        dependencias: {type: object, additionalProperties: {type: boolean}, description: "base_datos, llm, mlflow"}
+    Cadena:
+      type: object
+      required: [id, nombre, grupo_empresarial]
+      properties:
+        id: {type: string, examples: [walmart]}
+        nombre: {type: string}
+        grupo_empresarial: {type: string}
+    PrecioCadena:
+      type: object
+      required: [cadena_id, producto_id, nombre_en_cadena, precio, disponible]
+      properties:
+        cadena_id: {type: string}
+        producto_id: {type: integer}
+        nombre_en_cadena: {type: string}
+        precio: {type: [number, "null"], description: "Q, 2 decimales; null si no está disponible"}
+        precio_regular: {type: [number, "null"]}
+        precio_unitario: {type: [number, "null"], description: "Q por unidad de referencia"}
+        unidad_referencia: {type: [string, "null"], examples: ["litro", "kg", "unidad", "rollo"]}
+        disponible: {type: boolean}
+        url: {type: [string, "null"]}
+        fecha: {type: string, format: date}
+    GrupoResumen:
+      type: object
+      required: [grupo_id, nombre, categoria, precios]
+      properties:
+        grupo_id: {type: integer}
+        nombre: {type: string}
+        marca: {type: [string, "null"]}
+        categoria: {type: string, enum: [abarrotes, limpieza, cuidado_personal]}
+        presentacion: {type: [string, "null"]}
+        imagen_url: {type: [string, "null"]}
+        precios: {type: array, items: {$ref: "#/components/schemas/PrecioCadena"}}
+    GrupoDetalle:
+      allOf:
+        - $ref: "#/components/schemas/GrupoResumen"
+        - type: object
+          required: [historial]
+          properties:
+            historial:
+              type: array
+              items:
+                type: object
+                required: [cadena_id, fecha, precio]
+                properties:
+                  cadena_id: {type: string}
+                  fecha: {type: string, format: date}
+                  precio: {type: number}
+                  precio_regular: {type: [number, "null"]}
+    ResultadoImagen:
+      type: object
+      required: [descripcion, candidatos]
+      properties:
+        descripcion: {type: string, description: "Lo que la IA vio en la foto"}
+        candidatos:
+          type: array
+          maxItems: 3
+          items:
+            allOf:
+              - $ref: "#/components/schemas/GrupoResumen"
+              - type: object
+                properties: {confianza: {type: number, minimum: 0, maximum: 1}}
+    ItemEntrada:
+      type: object
+      required: [grupo_id, cantidad]
+      properties:
+        grupo_id: {type: integer}
+        cantidad: {type: integer, minimum: 1, maximum: 99}
+    SolicitudCotizacion:
+      type: object
+      properties:
+        lista: {type: string, minLength: 2, maxLength: 1000, description: "Lista en lenguaje natural"}
+        items: {type: array, maxItems: 50, items: {$ref: "#/components/schemas/ItemEntrada"}}
+        excluir_cadenas: {type: array, items: {type: string}, default: []}
+        modelo: {type: string, description: "Solo si EVALUACION_HABILITADA=true (evaluación local)"}
+    ItemCotizado:
+      type: object
+      required: [indice, texto, estado]
+      properties:
+        indice: {type: integer}
+        texto: {type: string, description: "Fragmento de la lista (o nombre del producto si vino por items)"}
+        estado: {type: string, enum: [resuelto, ambiguo, no_encontrado]}
+        cantidad: {type: integer}
+        grupo_id: {type: [integer, "null"], description: "Grupo elegido (resuelto)"}
+        nombre: {type: [string, "null"]}
+        equivalente: {type: boolean, description: "true si no se indicó marca y se eligió el más barato por cadena"}
+        presentacion_por_confirmar: {type: [string, "null"], description: "Si el usuario dio una medida: presentación elegida para que confirme"}
+        opciones: {type: array, items: {$ref: "#/components/schemas/GrupoResumen"}, description: "Solo si ambiguo"}
+        por_cadena:
+          type: array
+          description: "Producto y subtotal por cadena (resuelto)"
+          items:
+            type: object
+            required: [cadena_id, disponible]
+            properties:
+              cadena_id: {type: string}
+              disponible: {type: boolean}
+              producto_id: {type: [integer, "null"]}
+              nombre_en_cadena: {type: [string, "null"]}
+              precio: {type: [number, "null"]}
+              subtotal: {type: [number, "null"]}
+    TotalCadena:
+      type: object
+      required: [cadena_id, total_comparable, total_disponible, faltantes]
+      properties:
+        cadena_id: {type: string}
+        total_comparable: {type: number, description: "Solo productos presentes en todas las cadenas"}
+        total_disponible: {type: number, description: "Todo lo que sí tiene la cadena"}
+        faltantes: {type: array, items: {type: integer}, description: "Índices de items que no tiene"}
+    Cotizacion:
+      type: object
+      required: [fecha_precios, items, por_cadena, tienda_unica, combinacion, pendientes]
+      properties:
+        fecha_precios: {type: string, format: date}
+        modelo: {type: [string, "null"], description: "Modelo de IA usado (null si vino por items)"}
+        uso:
+          type: [object, "null"]
+          description: "Solo si EVALUACION_HABILITADA=true (ADR-011): consumo de la IA en esta cotización"
+          properties:
+            tokens_entrada: {type: integer}
+            tokens_salida: {type: integer}
+            costo_usd: {type: number}
+            segundos_ia: {type: number}
+        items: {type: array, items: {$ref: "#/components/schemas/ItemCotizado"}}
+        por_cadena: {type: array, items: {$ref: "#/components/schemas/TotalCadena"}}
+        tienda_unica:
+          type: object
+          required: [cadena_id, total_comparable, ahorro_vs_mas_cara]
+          properties:
+            cadena_id: {type: string}
+            total_comparable: {type: number}
+            ahorro_vs_mas_cara: {type: number}
+            ahorro_pct: {type: number}
+        combinacion:
+          type: object
+          required: [total, ahorro_adicional, asignacion]
+          properties:
+            total: {type: number}
+            ahorro_adicional: {type: number, description: "Frente a la tienda única más barata"}
+            asignacion:
+              type: array
+              items:
+                type: object
+                required: [indice, cadena_id]
+                properties: {indice: {type: integer}, cadena_id: {type: string}}
+        pendientes:
+          type: object
+          required: [ambiguos, no_encontrados]
+          properties:
+            ambiguos: {type: array, items: {type: integer}}
+            no_encontrados: {type: array, items: {type: integer}}
+    CanastaNueva:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: {type: string, minLength: 1, maxLength: 80}
+        items: {type: array, maxItems: 50, items: {$ref: "#/components/schemas/ItemEntrada"}, default: []}
+        excluir_cadenas: {type: array, items: {type: string}, default: []}
+    CanastaCambios:
+      type: object
+      properties:
+        nombre: {type: string, minLength: 1, maxLength: 80}
+        excluir_cadenas: {type: array, items: {type: string}}
+    Canasta:
+      type: object
+      required: [id, nombre, excluir_cadenas, items, avisos_no_leidos]
+      properties:
+        id: {type: string, format: uuid}
+        nombre: {type: string}
+        excluir_cadenas: {type: array, items: {type: string}}
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, grupo_id, nombre, cantidad]
+            properties:
+              id: {type: integer}
+              grupo_id: {type: integer}
+              nombre: {type: string}
+              cantidad: {type: integer}
+        avisos_no_leidos: {type: integer}
+        creada_en: {type: string, format: date-time}
+    PuntoHistorial:
+      type: object
+      required: [fecha, tienda_unica, por_cadena]
+      properties:
+        fecha: {type: string, format: date}
+        tienda_unica: {type: object, properties: {cadena_id: {type: string}, total_comparable: {type: number}}}
+        por_cadena: {type: array, items: {type: object, properties: {cadena_id: {type: string}, total_comparable: {type: number}}}}
+    Aviso:
+      type: object
+      required: [id, fecha, tipo, mensaje, leido]
+      properties:
+        id: {type: integer}
+        fecha: {type: string, format: date}
+        tipo: {type: string, enum: [cambio_tienda, variacion_total, no_disponible]}
+        mensaje: {type: string, examples: ["Hoy tu canasta sale Q8.40 más barata en La Torre"]}
+        datos: {type: object}
+        leido: {type: boolean}

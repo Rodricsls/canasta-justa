@@ -1,0 +1,25 @@
+[
+  {
+    "id": 9,
+    "fecha": "2026-12-10",
+    "tipo": "cambio_tienda",
+    "mensaje": "Hoy tu canasta sale Q2.65 más barata en La Torre que en Walmart",
+    "datos": {
+      "antes": "walmart",
+      "ahora": "latorre",
+      "diferencia": 2.65
+    },
+    "leido": false
+  },
+  {
+    "id": 7,
+    "fecha": "2026-12-09",
+    "tipo": "no_disponible",
+    "mensaje": "Papel higiénico Suave 4 rollos no está disponible en La Torre",
+    "datos": {
+      "grupo_id": 412,
+      "cadena_id": "latorre"
+    },
+    "leido": true
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "grupo_id": 101,
+      "cantidad": 2
+    },
+    {
+      "grupo_id": 205,
+      "cantidad": 1
+    },
+    {
+      "grupo_id": 310,
+      "cantidad": 1
+    }
+  ],
+  "excluir_cadenas": []
+}

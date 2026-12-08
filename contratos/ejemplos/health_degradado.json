@@ -1,0 +1,9 @@
+{
+  "estado": "degradado",
+  "motivo": "No disponible: llm",
+  "dependencias": {
+    "base_datos": true,
+    "llm": false,
+    "mlflow": true
+  }
+}
