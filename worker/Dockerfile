@@ -1,5 +1,5 @@
 # Imagen del worker (carril Nube y datos): solo recolecta precios (F10).
-FROM python:3.12.16-slim-trixie
+FROM python:3.15.2-slim-trixie
 
 # Parches de seguridad del sistema base (Trivy bloquea CVEs HIGH/CRITICAL con arreglo)
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
