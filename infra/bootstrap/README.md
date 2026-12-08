@@ -31,4 +31,5 @@ reviewers* y limita sus ramas a `main`.
 El estado de este bootstrap queda local (`terraform.tfstate`, ignorado por git). Guárdalo en
 un lugar seguro del equipo; si se pierde, los recursos se pueden importar o recrear.
 
-Si una región falla por política de la suscripción: `terraform apply -var ubicacion=<región>`.
+Región por defecto: `westus` (Azure for Students solo permite canadacentral, francecentral,
+westus, chilecentral y brazilsouth). Otra: `terraform apply -var ubicacion=<región>`.

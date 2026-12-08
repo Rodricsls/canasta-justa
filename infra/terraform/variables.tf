@@ -34,5 +34,5 @@ variable "presupuesto_mensual_usd" {
 variable "postgres_version" {
   description = "Versión de PostgreSQL Flexible Server."
   type        = string
-  default     = "16"
+  default     = "17" # igual que en local (pgvector/pgvector:*-pg17)
 }

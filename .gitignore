@@ -35,3 +35,4 @@ evaluacion/resultados/*.png.tmp
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+*.tfplan

@@ -1,7 +1,7 @@
 variable "ubicacion" {
-  description = "Región de Azure. Azure for Students solo permite algunas: si una falla por política, cambiarla."
+  description = "Región de Azure. Azure for Students solo permite canadacentral, francecentral, westus, chilecentral y brazilsouth; westus es la más cercana a Guatemala."
   type        = string
-  default     = "eastus2"
+  default     = "westus"
 }
 
 variable "repositorio_github" {
