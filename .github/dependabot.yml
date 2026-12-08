@@ -1,14 +1,46 @@
+# Actualizaciones agrupadas: un PR por carpeta y ecosistema, solo versiones menores y parches.
+# Hasta después del hackathon (2026-12-11) no se proponen saltos mayores (Python 3.13+,
+# azurerm 5, nginx mainline): rompen más de lo que arreglan a días de la demo.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:
+      acciones:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: pip
     directories: [/api, /worker]
     schedule: { interval: weekly }
+    groups:
+      python:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Imágenes base: solo parches (3.12.x, nginx 1.30.x). Los parches de seguridad del sistema
+  # ya entran en cada build (apt-get upgrade / apk upgrade).
   - package-ecosystem: docker
     directories: [/api, /web, /worker]
     schedule: { interval: weekly }
+    groups:
+      imagenes:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
   - package-ecosystem: terraform
     directories: [/infra/terraform, /infra/bootstrap]
     schedule: { interval: weekly }
+    groups:
+      terraform:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
