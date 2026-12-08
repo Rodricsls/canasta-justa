@@ -95,7 +95,7 @@ resource "azurerm_federated_identity_credential" "main" {
   parent_id           = azurerm_user_assigned_identity.github.id
   audience            = ["api://AzureADTokenExchange"]
   issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${var.repositorio_github}:ref:refs/heads/main"
+  subject             = "${var.sujeto_repositorio}:ref:refs/heads/main"
 }
 
 resource "azurerm_federated_identity_credential" "ambiente" {
@@ -104,7 +104,7 @@ resource "azurerm_federated_identity_credential" "ambiente" {
   parent_id           = azurerm_user_assigned_identity.github.id
   audience            = ["api://AzureADTokenExchange"]
   issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${var.repositorio_github}:environment:${var.ambiente_github}"
+  subject             = "${var.sujeto_repositorio}:environment:${var.ambiente_github}"
 }
 
 # Owner solo sobre el grupo del producto (crea recursos y asigna roles a las identidades de

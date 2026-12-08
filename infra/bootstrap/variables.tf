@@ -4,10 +4,14 @@ variable "ubicacion" {
   default     = "westus"
 }
 
-variable "repositorio_github" {
-  description = "Repositorio que podrá desplegar con OIDC, formato dueño/nombre."
+variable "sujeto_repositorio" {
+  description = <<-EOT
+    Prefijo del "sub" del token OIDC de GitHub. GitHub usa el formato inmutable con IDs
+    (dueño@id/repo@id), que no se puede suplantar renombrando un repo. Se consulta con:
+    gh api repos/<dueño>/<repo>/actions/oidc/customization/sub
+  EOT
   type        = string
-  default     = "Rodricsls/canasta-justa"
+  default     = "repo:Rodricsls@95668952/canasta-justa@1488050045"
 }
 
 variable "ambiente_github" {
