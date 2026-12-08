@@ -10,7 +10,7 @@ x-db-url: &db-url postgresql://${POSTGRES_USER:-canasta}:${POSTGRES_PASSWORD:?De
 
 services:
   postgres:
-    image: pgvector/pgvector:0.8.1-pg17
+    image: pgvector/pgvector:0.8.7-pg17
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-canasta}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}

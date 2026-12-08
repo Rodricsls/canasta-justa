@@ -1,7 +1,10 @@
 # Imagen de la api (carril Backend e IA). Se construye desde la raíz del repo
 # (docker build -f api/Dockerfile .) para incluir db/esquema.sql. También ejecuta:
 #   python -m app.comandos migrar | emparejar | recotizar
-FROM python:3.12.12-slim-bookworm
+FROM python:3.12.16-slim-trixie
+
+# Parches de seguridad del sistema base (Trivy bloquea CVEs HIGH/CRITICAL con arreglo)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY api/requirements.txt .
