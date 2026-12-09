@@ -4,3 +4,5 @@ uvicorn==0.55.0
 pydantic==2.14.4
 psycopg[binary]==3.3.9
 psycopg-pool==3.3.4
+openai==3.66.0
+tzdata==2026.6

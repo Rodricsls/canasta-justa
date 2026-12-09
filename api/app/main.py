@@ -1,6 +1,7 @@
 """API de Canasta Justa. Contrato: contratos/openapi.yaml.
 
 F01: /health, /cadenas, /productos/buscar, /productos/{grupo_id}.
+F02: POST /cotizaciones.
 """
 
 import logging
@@ -14,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import config, db
 from app.embeddings import embedder_global
 from app.errores import manejar_validacion
-from app.rutas import catalogo, salud
+from app.rutas import catalogo, cotizaciones, salud
 
 logging.basicConfig(level=logging.INFO)
 
@@ -46,3 +47,4 @@ app.add_exception_handler(RequestValidationError, manejar_validacion)
 
 app.include_router(salud.router)
 app.include_router(catalogo.router)
+app.include_router(cotizaciones.router)

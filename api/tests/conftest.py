@@ -8,9 +8,21 @@ from psycopg.rows import dict_row
 
 from app.db import obtener_conexion
 from app.embeddings import obtener_embedder
+from app.ia import obtener_interprete
+from app.limite import limite_global
 from app.main import app
 
 DATOS = Path(__file__).parent / "datos_prueba.sql"
+
+
+class InterpreteQueFalla:
+    """Por defecto ninguna prueba llama al modelo; si alguna lo hace sin querer, falla."""
+
+    def extraer(self, lista, modelo):
+        raise AssertionError("no se esperaba llamar al modelo")
+
+    def elegir(self, entradas, modelo):
+        raise AssertionError("no se esperaba llamar al modelo")
 
 
 class EmbedderFalso:
@@ -43,9 +55,16 @@ def embedder():
 
 
 @pytest.fixture
-def cliente(conn, embedder):
+def interprete():
+    return InterpreteQueFalla()
+
+
+@pytest.fixture
+def cliente(conn, embedder, interprete):
     app.dependency_overrides[obtener_conexion] = lambda: conn
     app.dependency_overrides[obtener_embedder] = lambda: embedder
+    app.dependency_overrides[obtener_interprete] = lambda: interprete
+    limite_global.reiniciar()
     try:
         yield TestClient(app)
     finally:

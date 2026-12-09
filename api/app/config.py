@@ -27,3 +27,18 @@ def openrouter_api_key() -> str:
 
 def cors_origins() -> list[str]:
     return [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:8080").split(",") if o.strip()]
+
+
+def openrouter_model() -> str:
+    return os.environ.get("OPENROUTER_MODEL") or "google/gemini-2.5-flash-lite"
+
+
+def rate_limit_por_minuto() -> int:
+    try:
+        return max(1, int(os.environ.get("RATE_LIMIT_POR_MINUTO", "30")))
+    except ValueError:
+        return 30
+
+
+def evaluacion_habilitada() -> bool:
+    return os.environ.get("EVALUACION_HABILITADA", "false").strip().lower() == "true"

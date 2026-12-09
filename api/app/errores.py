@@ -23,6 +23,8 @@ def _mensaje(error: dict) -> str:
         return f"debe ser como mínimo {ctx.get('ge')}"
     if tipo == "less_than_equal":
         return f"debe ser como máximo {ctx.get('le')}"
+    if tipo == "value_error":
+        return str(ctx.get("error") or error.get("msg", "valor inválido")).removeprefix("Value error, ")
     if tipo == "too_long":
         return f"admite como máximo {ctx.get('max_length')} elementos"
     return error.get("msg", "valor inválido")

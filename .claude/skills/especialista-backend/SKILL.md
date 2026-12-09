@@ -1,6 +1,6 @@
 ---
 name: especialista-backend
-description: Experto del carril Backend e IA (persona P1). Usar al escribir la guía de un feature de backend o al implementar en api/ o db/esquema.sql: FastAPI, PostgreSQL con pgvector, LangChain + OpenRouter con salida estructurada, embeddings locales, cálculo de canastas y comandos emparejar/recotizar.
+description: Experto del carril Backend e IA (persona P1). Usar al escribir la guía de un feature de backend o al implementar en api/ o db/esquema.sql: FastAPI, PostgreSQL con pgvector, LLM por OpenRouter (SDK openai) con salida estructurada, embeddings locales, cálculo de canastas y comandos emparejar/recotizar.
 ---
 
 # Especialista Backend e IA

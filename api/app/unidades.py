@@ -53,3 +53,29 @@ def formatear_presentacion(cantidad: Decimal | None, unidad: str | None) -> str 
         nombre = unidad if cantidad == 1 else _PLURAL[unidad]
         return f"{_numero(cantidad)} {nombre}"
     return f"{_numero(cantidad)} {unidad}"
+
+
+# Unidades que puede devolver el modelo -> (unidad base del esquema, factor)
+_A_BASE = {
+    "ml": ("ml", Decimal(1)),
+    "l": ("ml", Decimal(1000)),
+    "g": ("g", Decimal(1)),
+    "kg": ("g", Decimal(1000)),
+    "lb": ("g", Decimal("453.592")),
+    "oz": ("g", Decimal("28.3495")),
+    "unidad": ("unidad", Decimal(1)),
+    "rollo": ("rollo", Decimal(1)),
+    "hoja": ("hoja", Decimal(1)),
+    "metro": ("metro", Decimal(1)),
+}
+
+
+def a_unidad_base(valor: float | Decimal | None, unidad: str | None) -> tuple[Decimal, str] | None:
+    """2 l -> (2000, 'ml'); 1 lb -> (453.592, 'g'). None si falta o no se reconoce."""
+    if valor is None or unidad not in _A_BASE:
+        return None
+    valor = Decimal(str(valor))
+    if valor <= 0:
+        return None
+    base, factor = _A_BASE[unidad]
+    return valor * factor, base

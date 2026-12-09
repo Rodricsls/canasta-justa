@@ -122,16 +122,40 @@ def _precio_cadena(fila: dict, grupo: dict) -> dict:
     }
 
 
+def grupos_por_id(conn: Connection, ids: list[int]) -> dict[int, dict]:
+    """Datos de cada grupo (sin precios) con su presentación ya formateada."""
+    if not ids:
+        return {}
+    grupos = {g["id"]: g for g in conn.execute(_SQL_GRUPOS, {"ids": list(ids)}).fetchall()}
+    for g in grupos.values():
+        g["presentacion"] = unidades.formatear_presentacion(g["cantidad_medida"], g["unidad_medida"])
+    return grupos
+
+
+def precios_por_grupo(conn: Connection, ids: list[int]) -> dict[int, dict[str, dict]]:
+    """Último precio de cada grupo por cadena: {grupo_id: {cadena_id: fila}} (montos en Decimal).
+
+    Reglas de F01: producto activo, precio más reciente; si una cadena tiene dos productos en el
+    grupo, gana el disponible y más barato. Lo reutilizan la búsqueda y la cotización (F02).
+    """
+    resultado: dict[int, dict[str, dict]] = {}
+    if not ids:
+        return resultado
+    for fila in conn.execute(_SQL_PRECIOS, {"ids": list(ids)}).fetchall():
+        resultado.setdefault(fila["grupo_id"], {})[fila["cadena_id"]] = fila
+    return resultado
+
+
 def resumenes_de_grupos(conn: Connection, ids: list[int]) -> list[dict]:
     """GrupoResumen de cada id, en el mismo orden. F02 y F06 lo reutilizan (opciones, candidatos)."""
     if not ids:
         return []
-    grupos = {g["id"]: g for g in conn.execute(_SQL_GRUPOS, {"ids": ids}).fetchall()}
+    grupos = grupos_por_id(conn, ids)
     imagenes = {f["grupo_id"]: f["imagen_url"] for f in conn.execute(_SQL_IMAGENES, {"ids": ids}).fetchall()}
     precios: dict[int, list[dict]] = {}
-    for fila in conn.execute(_SQL_PRECIOS, {"ids": ids}).fetchall():
-        grupo = grupos[fila["grupo_id"]]
-        precios.setdefault(fila["grupo_id"], []).append(_precio_cadena(fila, grupo))
+    for grupo_id, por_cadena in precios_por_grupo(conn, ids).items():
+        for cadena_id in sorted(por_cadena):
+            precios.setdefault(grupo_id, []).append(_precio_cadena(por_cadena[cadena_id], grupos[grupo_id]))
     resultado = []
     for grupo_id in ids:
         grupo = grupos.get(grupo_id)
@@ -143,7 +167,7 @@ def resumenes_de_grupos(conn: Connection, ids: list[int]) -> list[dict]:
                 "nombre": grupo["nombre"],
                 "marca": grupo["marca"],
                 "categoria": grupo["categoria"],
-                "presentacion": unidades.formatear_presentacion(grupo["cantidad_medida"], grupo["unidad_medida"]),
+                "presentacion": grupo["presentacion"],
                 "imagen_url": imagenes.get(grupo_id),
                 "precios": precios.get(grupo_id, []),
             }
