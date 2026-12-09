@@ -3,6 +3,7 @@
 F01: /health, /cadenas, /productos/buscar, /productos/{grupo_id}.
 F02: POST /cotizaciones.
 F03: /canastas/... y POST /reportes.
+F06: POST /imagen/identificar.
 """
 
 import logging
@@ -16,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import config, db
 from app.embeddings import embedder_global
 from app.errores import manejar_validacion
-from app.rutas import canastas, catalogo, cotizaciones, salud
+from app.rutas import canastas, catalogo, cotizaciones, imagen, salud
 
 logging.basicConfig(level=logging.INFO)
 
@@ -50,3 +51,4 @@ app.include_router(salud.router)
 app.include_router(catalogo.router)
 app.include_router(cotizaciones.router)
 app.include_router(canastas.router)
+app.include_router(imagen.router)

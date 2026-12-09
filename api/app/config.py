@@ -48,3 +48,8 @@ def evaluacion_habilitada() -> bool:
 def umbral_variacion() -> Decimal:
     """Variación relativa del total que genera un aviso (F05)."""
     return Decimal(os.environ.get("UMBRAL_VARIACION", "0.05"))
+
+
+def openrouter_model_vision() -> str:
+    """Modelo multimodal para la identificación por foto (F06)."""
+    return os.environ.get("OPENROUTER_MODEL_VISION") or "google/gemini-2.5-flash-lite"

@@ -213,3 +213,15 @@ class ReporteNuevo(BaseModel):
     grupo_id: int
     cadena_id: str | None = None
     comentario: str | None = Field(None, max_length=500)
+
+
+# --- F06: identificación por foto ------------------------------------------------------------
+
+
+class CandidatoImagen(GrupoResumen):
+    confianza: float = Field(ge=0, le=1)
+
+
+class ResultadoImagen(BaseModel):
+    descripcion: str
+    candidatos: list[CandidatoImagen] = Field(max_length=3)

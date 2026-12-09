@@ -6,3 +6,4 @@ psycopg[binary]==3.3.9
 psycopg-pool==3.3.4
 openai==3.66.0
 tzdata==2026.6
+python-multipart==0.0.34
