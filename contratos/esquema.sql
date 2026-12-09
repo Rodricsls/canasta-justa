@@ -1,4 +1,4 @@
--- Contrato de base de datos · Canasta Justa · v1 (2026-12-07)
+-- Contrato de base de datos · Canasta Justa · v1.2 (2026-12-08; v1.2 agrega productos.ean y metodo 'ean', ADR-013)
 -- Dueño de la implementación: carril Backend e IA (db/esquema.sql en el repo de código).
 -- El worker (Nube y datos) escribe en cadenas, productos y precios; la api escribe el resto.
 -- Cambios: solo mediante ADR del orquestador, avisando a los tres carriles.
@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS productos (
     id                  bigserial PRIMARY KEY,
     cadena_id           text NOT NULL REFERENCES cadenas(id),
     sku_cadena          text NOT NULL,               -- código del producto en la cadena
+    ean                 text,                        -- código de barras (EAN/GTIN) si la cadena lo publica (ADR-013)
     nombre              text NOT NULL,
     marca               text,
     categoria           text NOT NULL CHECK (categoria IN ('abarrotes', 'limpieza', 'cuidado_personal')),
@@ -34,6 +35,9 @@ CREATE TABLE IF NOT EXISTS productos (
 );
 CREATE INDEX IF NOT EXISTS productos_nombre_trgm ON productos USING gin (nombre gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS productos_embedding ON productos USING hnsw (embedding vector_cosine_ops);
+-- v1.2: bases creadas con v1 (CREATE TABLE IF NOT EXISTS no agrega columnas)
+ALTER TABLE productos ADD COLUMN IF NOT EXISTS ean text;
+CREATE INDEX IF NOT EXISTS productos_ean ON productos (ean) WHERE ean IS NOT NULL;
 
 -- Historial de precios: una fila por producto y fecha (lo escribe el worker; idempotente)
 CREATE TABLE IF NOT EXISTS precios (
@@ -62,10 +66,14 @@ CREATE TABLE IF NOT EXISTS producto_grupo (
     producto_id         bigint PRIMARY KEY REFERENCES productos(id) ON DELETE CASCADE,
     grupo_id            bigint NOT NULL REFERENCES grupos(id) ON DELETE CASCADE,
     confianza           numeric(4,3) NOT NULL CHECK (confianza BETWEEN 0 AND 1),
-    metodo              text NOT NULL CHECK (metodo IN ('llm', 'texto', 'manual')),
+    metodo              text NOT NULL CHECK (metodo IN ('ean', 'llm', 'texto', 'manual')),
     creado_en           timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS producto_grupo_grupo ON producto_grupo (grupo_id);
+-- v1.2: amplía el CHECK de metodo en bases creadas con v1
+ALTER TABLE producto_grupo DROP CONSTRAINT IF EXISTS producto_grupo_metodo_check;
+ALTER TABLE producto_grupo ADD CONSTRAINT producto_grupo_metodo_check
+    CHECK (metodo IN ('ean', 'llm', 'texto', 'manual'));
 
 -- Canastas guardadas (enlace privado = UUID aleatorio)
 CREATE TABLE IF NOT EXISTS canastas (
