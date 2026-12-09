@@ -44,10 +44,12 @@ class JuezFalso:
             raise IANoDisponible("caído")
         items = []
         for e in entradas:
-            grupo, confianza = self.respuestas.get(e["producto_id"], (None, 0.0))
+            grupo, confianza, *banderas = self.respuestas.get(e["producto_id"], (None, 0.0))
             if grupo == "candidato":
                 grupo = e["candidatos"][0]["grupo_id"]
-            items.append(Decision(producto_id=e["producto_id"], grupo_id=grupo, confianza=confianza))
+            marca, variedad, presentacion = banderas or (True, True, True)
+            items.append(Decision(producto_id=e["producto_id"], grupo_id=grupo, misma_marca=marca,
+                                  misma_variedad=variedad, misma_presentacion=presentacion, confianza=confianza))
         return Decisiones(items=items), Uso()
 
 
@@ -176,3 +178,35 @@ def test_grupo_nuevo_aparece_en_la_busqueda(conn, cliente):
     correr(conn, JuezFalso())
     r = cliente.get("/productos/buscar", params={"q": "yogur griego"}).json()
     assert any(p["nombre"] == "Yogur griego Montaña Azul 500 g" for p in r)
+
+
+def test_marca_distinta_no_es_candidato(conn):
+    """Con datos reales el modelo unía marcas distintas: el código las filtra antes."""
+    producto(conn, 99001, "walmart", "Consomé de pollo Malher doypack", marca="Malher", medida=(450, "g"))
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "Consomé de pollo Carol doypack", marca="Carol", medida=(450, "g"))
+    juez = JuezFalso({99002: ("candidato", 0.99)})
+    correr(conn, juez)
+    assert juez.llamadas == 0 and grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+
+
+def test_medida_distinta_no_es_candidato_pero_tolera_redondeo(conn):
+    producto(conn, 99001, "walmart", "Pan Bimbo blanco", marca="Bimbo", medida=(550, "g"))
+    producto(conn, 99002, "walmart", "Arroz Campo Verde libra", marca="Campo Verde", medida=(454, "g"))
+    correr(conn, JuezFalso())
+    producto(conn, 99003, "latorre", "Pan Bimbo blanco", marca="Bimbo", medida=(210, "g"))
+    producto(conn, 99004, "latorre", "Arroz Campo Verde libra", marca="CAMPO-VERDE", medida=(453.6, "g"))
+    juez = JuezFalso({99004: ("candidato", 0.95)})
+    correr(conn, juez)
+    assert grupo_de(conn, 99003)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+    assert grupo_de(conn, 99004)["grupo_id"] == grupo_de(conn, 99002)["grupo_id"]  # 454 ≈ 453.6, marca normalizada
+    assert [e["producto_id"] for e in juez.entradas[0]] == [99004]
+
+
+def test_llm_debe_confirmar_marca_variedad_y_presentacion(conn):
+    producto(conn, 99001, "walmart", "Pasta dental Colgate Total encías 150 ml", marca="Colgate", medida=(150, "ml"))
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "Pasta dental Colgate Total limpieza interdental 150 ml", marca="Colgate",
+             medida=(150, "ml"))
+    correr(conn, JuezFalso({99002: ("candidato", 0.95, True, False, True)}))  # otra variedad
+    assert grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]

@@ -3,14 +3,18 @@
 Tres pasos, del más barato y exacto al más caro:
 1. embeddings de los productos que no lo tienen (e5, prefijo "passage:");
 2. EAN idéntico entre cadenas → mismo grupo, sin LLM (ADR-013);
-3. para el resto: 5 grupos más parecidos de otras cadenas y la misma categoría; si el mejor
-   supera el umbral, un LLM decide en lotes; si no hay candidatos o dice que no, grupo nuevo.
+3. para el resto: grupos parecidos de otras cadenas, misma categoría, y (filtro en código)
+   misma marca y medida; si el mejor supera el umbral, un LLM decide en lotes y el código une
+   solo si confirma marca, variedad y presentación; si no, grupo nuevo.
 
 Solo procesa productos sin grupo: correrlo dos veces no cambia nada ni repite llamadas.
 """
 
 import logging
+import re
+import unicodedata
 from dataclasses import dataclass
+from decimal import Decimal
 
 from psycopg import Connection
 
@@ -23,7 +27,9 @@ log = logging.getLogger(__name__)
 UMBRAL_CANDIDATO = 0.80
 CONFIANZA_MINIMA = 0.7
 CANDIDATOS = 5
-LOTE_LLM = 20
+LOTE_LLM = 10
+CANDIDATOS_SQL = 20
+TOLERANCIA_MEDIDA = Decimal("0.03")
 LOTE_EMBEDDINGS = 64
 
 
@@ -150,13 +156,43 @@ def emparejar_por_ean(conn: Connection, productos: list[dict], resumen: Resumen)
     return restantes
 
 
+def _marca(texto: str | None) -> str:
+    """'Scotch-Brite' y 'scotch brite' → 'scotchbrite' (sin acentos ni signos)."""
+    if not texto:
+        return ""
+    sin_acentos = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", sin_acentos.lower())
+
+
+def compatibles(producto: dict, grupo: dict) -> bool:
+    """Filtro en código antes del LLM: misma marca y misma medida (si ambos las tienen).
+
+    En la prueba con datos reales el modelo unió marcas y tamaños distintos con confianza alta;
+    estas dos reglas no se le delegan. Ante la duda, no se une (un grupo de más es mejor que una
+    comparación de precios equivocada).
+    """
+    marca_p, marca_g = _marca(producto.get("marca")), _marca(grupo.get("marca"))
+    if marca_p and marca_g and marca_p != marca_g:
+        return False
+    cant_p, cant_g = producto.get("cantidad_medida"), grupo.get("cantidad_medida")
+    if cant_p and cant_g:
+        if producto.get("unidad_medida") != grupo.get("unidad_medida"):
+            return False
+        cant_p, cant_g = Decimal(cant_p), Decimal(cant_g)
+        if abs(cant_p - cant_g) / max(cant_p, cant_g) > TOLERANCIA_MEDIDA:
+            return False
+    return True
+
+
 def _candidatos(conn: Connection, producto: dict) -> list[dict]:
     if producto["embedding"] is None:
         return []
     filas = conn.execute(
         _SQL_CANDIDATOS,
-        {"vec": producto["embedding"], "categoria": producto["categoria"], "cadena": producto["cadena_id"], "limite": CANDIDATOS},
+        {"vec": producto["embedding"], "categoria": producto["categoria"], "cadena": producto["cadena_id"],
+         "limite": CANDIDATOS_SQL},
     ).fetchall()
+    filas = [f for f in filas if compatibles(producto, f)][:CANDIDATOS]
     if not filas or filas[0]["similitud"] < UMBRAL_CANDIDATO:
         return []
     return filas
@@ -218,6 +254,9 @@ def emparejar_por_similitud(
                 if (
                     decision is not None
                     and decision.grupo_id in permitidos
+                    and decision.misma_marca
+                    and decision.misma_variedad
+                    and decision.misma_presentacion
                     and decision.confianza >= CONFIANZA_MINIMA
                     and _unir(conn, producto, decision.grupo_id, decision.confianza, "llm")
                 ):
