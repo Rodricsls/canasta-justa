@@ -1,0 +1,137 @@
+[
+  {
+    "productId": "10591",
+    "productName": "Atún Aceite Lomo Trozos Vegetales Calvo 3 Pack",
+    "brand": "CALVO",
+    "link": "https://www.latorre.com.gt/atun-aceite-lomo-trozos-vegetales-calvo-3-pack-2018854/p",
+    "categories": [
+      "/Abarrotes/Enlatados/Atún/",
+      "/Abarrotes/Enlatados/",
+      "/Abarrotes/"
+    ],
+    "Contenido Neto": [
+      "142gr./und."
+    ],
+    "allSpecifications": [
+      "Contenido Neto"
+    ],
+    "items": [
+      {
+        "itemId": "10595",
+        "ean": "7410031397681",
+        "name": "Atún Aceite Lomo Trozos Vegetales Calvo 3 Pack",
+        "nameComplete": "Atún Aceite Lomo Trozos Vegetales Calvo 3 Pack",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://latorremx.vteximg.com.br/arquivos/ids/177785/2018854-frontal.jpg?v=637890334623030000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 32.85,
+              "ListPrice": 32.85,
+              "PriceWithoutDiscount": 32.85,
+              "IsAvailable": true,
+              "AvailableQuantity": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "10366",
+    "productName": "Limpiador Muebles Aceite Pledge",
+    "brand": "PLEDGE",
+    "link": "https://www.latorre.com.gt/limpiador-muebles-aceite-pledge-2014797/p",
+    "categories": [
+      "/Limpieza y Cuidado del Hogar/Otros Limpiadores/Madera/",
+      "/Limpieza y Cuidado del Hogar/Otros Limpiadores/",
+      "/Limpieza y Cuidado del Hogar/"
+    ],
+    "Contenido Neto": [
+      "378ml."
+    ],
+    "allSpecifications": [
+      "Contenido Neto"
+    ],
+    "items": [
+      {
+        "itemId": "10365",
+        "ean": "7501032919665",
+        "name": "Limpiador Muebles Aceite Pledge",
+        "nameComplete": "Limpiador Muebles Aceite Pledge",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://latorremx.vteximg.com.br/arquivos/ids/198155/2014797-1.jpg.jpg?v=638832747826670000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 59.9,
+              "ListPrice": 75.25,
+              "PriceWithoutDiscount": 59.9,
+              "IsAvailable": true,
+              "AvailableQuantity": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "1175",
+    "productName": "Aceite Oliva Extra Virgen Presa",
+    "brand": "PRESA",
+    "link": "https://www.latorre.com.gt/aceite-oliva-extra-virgen-presa-90297/p",
+    "categories": [
+      "/Abarrotes/Aceites/Aceite Oliva/",
+      "/Abarrotes/Aceites/",
+      "/Abarrotes/"
+    ],
+    "Contenido Neto": [
+      "500ml."
+    ],
+    "allSpecifications": [
+      "Contenido Neto"
+    ],
+    "items": [
+      {
+        "itemId": "1173",
+        "ean": "7404005890025",
+        "name": "Aceite Oliva Extra Virgen Presa",
+        "nameComplete": "Aceite Oliva Extra Virgen Presa",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://latorremx.vteximg.com.br/arquivos/ids/163056/90297-frontal.jpg?v=637828957569430000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 66.75,
+              "ListPrice": 111.3,
+              "PriceWithoutDiscount": 66.75,
+              "IsAvailable": true,
+              "AvailableQuantity": 100
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

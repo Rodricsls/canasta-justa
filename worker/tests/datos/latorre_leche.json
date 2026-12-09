@@ -1,0 +1,47 @@
+[
+  {
+    "productId": "11369",
+    "productName": "Leche UHT Entera Foremost",
+    "brand": "FOREMOST",
+    "link": "https://www.latorre.com.gt/leche-uht-entera-foremost-2017266/p",
+    "categories": [
+      "/Leches, Huevos y Derivados/Leches/Entera/",
+      "/Leches, Huevos y Derivados/Leches/",
+      "/Leches, Huevos y Derivados/"
+    ],
+    "Contenido Neto": [
+      "946ml."
+    ],
+    "allSpecifications": [
+      "Contenido Neto"
+    ],
+    "items": [
+      {
+        "itemId": "11373",
+        "ean": "763517611304",
+        "name": "Leche UHT Entera Foremost",
+        "nameComplete": "Leche UHT Entera Foremost",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://latorremx.vteximg.com.br/arquivos/ids/188509/2017266-frontal.jpg?v=638404504144000000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 13.15,
+              "ListPrice": 13.15,
+              "PriceWithoutDiscount": 13.15,
+              "IsAvailable": true,
+              "AvailableQuantity": 99999
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

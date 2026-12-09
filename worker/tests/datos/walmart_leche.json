@@ -1,0 +1,86 @@
+[
+  {
+    "productId": "78101",
+    "productName": "Leche Dos Pinos Uht Delactomy Doble Proteina - 946 ml",
+    "brand": "DOS PINOS",
+    "link": "https://www.walmart.com.gt/leche-uht-doble-prot-946ml-b1-gt-b182-0/p",
+    "categories": [
+      "/Lácteos/Leche/Leche Deslactosada/",
+      "/Lácteos/Leche/",
+      "/Lácteos/"
+    ],
+    "Tamaño (Gramaje, Volumen)": [
+      "946 ml"
+    ],
+    "items": [
+      {
+        "itemId": "77728",
+        "ean": "7441001638589",
+        "name": "Leche Dos Pinos Uht Delactomy Doble Proteina - 946 ml",
+        "nameComplete": "Leche Dos Pinos Uht Delactomy Doble Proteina - 946 ml",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://walmartgt.vteximg.com.br/arquivos/ids/694759/77717_01.jpg?v=638687538136700000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 22.41,
+              "ListPrice": 24.9,
+              "PriceWithoutDiscount": 22.41,
+              "IsAvailable": true,
+              "AvailableQuantity": 99999
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "productId": "15659",
+    "productName": "Leche Entera Foremost Uht - 946 ml",
+    "brand": "FOREMOST",
+    "link": "https://www.walmart.com.gt/leche-foremost-uht-entera-946ml/p",
+    "categories": [
+      "/Lácteos/Leche/Leche Entera/",
+      "/Lácteos/Leche/",
+      "/Lácteos/"
+    ],
+    "Tamaño (Gramaje, Volumen)": [
+      "946 ml"
+    ],
+    "items": [
+      {
+        "itemId": "15620",
+        "ean": "0763517611304",
+        "name": "Leche Entera Foremost Uht - 946 ml",
+        "nameComplete": "Leche Entera Foremost Uht - 946 ml",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://walmartgt.vteximg.com.br/arquivos/ids/580847/15620_01.jpg?v=638596927522730000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 12.95,
+              "ListPrice": 12.95,
+              "PriceWithoutDiscount": 12.95,
+              "IsAvailable": true,
+              "AvailableQuantity": 99999
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

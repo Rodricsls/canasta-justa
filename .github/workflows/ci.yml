@@ -46,6 +46,18 @@ jobs:
 
   worker:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: canasta
+          POSTGRES_PASSWORD: solo-ci
+          POSTGRES_DB: canasta
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U canasta" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://canasta:solo-ci@localhost:5432/canasta
     defaults:
       run:
         working-directory: worker
@@ -58,7 +70,13 @@ jobs:
           cache-dependency-path: worker/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
+      - name: Esquema de la base (db/esquema.sql) y cadenas (db/datos/00_cadenas.sql)
+        run: |
+          python -c "import psycopg, os, sys; c = psycopg.connect(os.environ['DATABASE_URL'], autocommit=True); [c.execute(open(f, encoding='utf-8').read()) for f in sys.argv[1:]]" ../db/esquema.sql ../db/datos/00_cadenas.sql
       - run: pytest -q
+      - name: La fotografía de db/datos se carga sobre el esquema
+        run: |
+          python -c "import psycopg, os, sys, glob; c = psycopg.connect(os.environ['DATABASE_URL'], autocommit=True); [c.execute(open(f, encoding='utf-8').read()) for f in sorted(glob.glob('../db/datos/10_precios_*.sql'))]; print(c.execute('SELECT count(*) FROM precios').fetchone()[0], 'precios cargados')"
 
   secretos:
     runs-on: ubuntu-latest

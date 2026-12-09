@@ -21,7 +21,7 @@ services:
       - ./db/datos:/canasta/datos:ro
       - ./infra/local/postgres-init.sh:/docker-entrypoint-initdb.d/10-canasta.sh:ro
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PUERTO_LOCAL:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -76,7 +76,7 @@ services:
     profiles: ["worker"]
     environment:
       DATABASE_URL: *db-url
-      CADENAS_ACTIVAS: ${CADENAS_ACTIVAS:-}
+      CADENAS_ACTIVAS: ${CADENAS_ACTIVAS:-walmart,latorre}
       SCRAPER_USER_AGENT: ${SCRAPER_USER_AGENT:-CanastaJustaBot/1.0}
       SCRAPER_PAUSA_SEGUNDOS: ${SCRAPER_PAUSA_SEGUNDOS:-2}
     depends_on:
