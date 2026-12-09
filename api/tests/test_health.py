@@ -34,10 +34,12 @@ def test_health_mlflow_caido_degrada(monkeypatch):
     assert "mlflow" in cuerpo["motivo"]
 
 
-def test_comandos_conocidos():
+def test_comandos_conocidos(monkeypatch):
     from app.comandos import main
 
-    assert main(["emparejar"]) == 0
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert main(["emparejar"]) == 1  # existe y pide la base (no toca nada)
+    assert main(["recotizar"]) == 1
     assert main(["desconocido"]) == 2
 
 

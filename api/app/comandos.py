@@ -52,17 +52,31 @@ def emparejar() -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
-    pendientes = {"recotizar": "F05"}
-    if argv == ["migrar"]:
-        return migrar()
-    if argv == ["emparejar"]:
-        return emparejar()
-    if len(argv) != 1 or argv[0] not in pendientes:
-        print("Uso: python -m app.comandos {migrar|emparejar|recotizar}", file=sys.stderr)
-        return 2
-    print(f"'{argv[0]}' aún no está implementado ({pendientes[argv[0]]}, carril Backend e IA).")
+def recotizar() -> int:
+    """F05: cotiza cada canasta con la última fotografía de precios y crea avisos (sin LLM)."""
+    from psycopg.rows import dict_row
+
+    from app import config
+    from app import recotizar as modulo
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        print("Falta DATABASE_URL.", file=sys.stderr)
+        return 1
+    with psycopg.connect(url, row_factory=dict_row, autocommit=True) as conn:
+        resumen = modulo.ejecutar(conn, config.umbral_variacion())
+    print(resumen.linea())
     return 0
+
+
+COMANDOS = {"migrar": migrar, "emparejar": emparejar, "recotizar": recotizar}
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 1 and argv[0] in COMANDOS:
+        return COMANDOS[argv[0]]()
+    print("Uso: python -m app.comandos {migrar|emparejar|recotizar}", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

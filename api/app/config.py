@@ -4,6 +4,7 @@ Se leen en el momento de usarse, no al importar, para que las pruebas puedan cam
 """
 
 import os
+from decimal import Decimal
 
 EMBEDDINGS_MODEL_POR_DEFECTO = "intfloat/multilingual-e5-small"
 
@@ -42,3 +43,8 @@ def rate_limit_por_minuto() -> int:
 
 def evaluacion_habilitada() -> bool:
     return os.environ.get("EVALUACION_HABILITADA", "false").strip().lower() == "true"
+
+
+def umbral_variacion() -> Decimal:
+    """Variación relativa del total que genera un aviso (F05)."""
+    return Decimal(os.environ.get("UMBRAL_VARIACION", "0.05"))
