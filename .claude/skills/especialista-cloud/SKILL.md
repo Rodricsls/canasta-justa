@@ -29,7 +29,7 @@ description: Experto del carril Nube, datos y operación (persona P3). Usar al e
 ## Pipeline (GitHub Actions)
 - `ci.yml` en cada PR: lint, pruebas, **gitleaks**, build de imágenes, **Trivy**,
   `terraform fmt/validate` (los PR no reciben credenciales de Azure, ADR-012).
-- `deploy.yml` en `main`: login a Azure con **OIDC** (identidad administrada de
+- `deploy.yml` manual (Run workflow) sobre `main`: login a Azure con **OIDC** (identidad administrada de
   `infra/bootstrap`, sin secretos de larga duración), push al registro con la etiqueta del
   commit, `terraform plan`, `terraform apply` en el environment `produccion` con aprobación
   manual, job `migrar` y verificación de `/health`.
