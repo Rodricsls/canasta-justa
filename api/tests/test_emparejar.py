@@ -1,0 +1,178 @@
+"""F04: emparejamiento entre cadenas con embedder y juez falsos (sin red ni modelo)."""
+
+import hashlib
+import math
+import re
+
+import pytest
+
+from app import emparejar
+from app.ia import Decision, Decisiones, IANoDisponible, Uso
+
+
+class EmbedderPalabras:
+    """Bolsa de palabras normalizada a 384 dimensiones: mismo vocabulario → vectores cercanos."""
+
+    def consulta(self, texto):
+        return self._vector(texto)
+
+    def pasajes(self, textos):
+        return [self._vector(t) for t in textos]
+
+    @staticmethod
+    def _vector(texto):
+        v = [0.0] * 384
+        for palabra in re.findall(r"\w+", texto.lower()):
+            v[int(hashlib.md5(palabra.encode()).hexdigest(), 16) % 384] += 1.0
+        norma = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norma for x in v]
+
+
+class JuezFalso:
+    """Responde por producto_id según `respuestas` {producto_id: (grupo_id | "candidato", confianza)}."""
+
+    def __init__(self, respuestas=None, falla=False):
+        self.respuestas = respuestas or {}
+        self.falla = falla
+        self.llamadas = 0
+        self.entradas = []
+
+    def emparejar(self, entradas, modelo):
+        self.llamadas += 1
+        self.entradas.append(entradas)
+        if self.falla:
+            raise IANoDisponible("caído")
+        items = []
+        for e in entradas:
+            grupo, confianza = self.respuestas.get(e["producto_id"], (None, 0.0))
+            if grupo == "candidato":
+                grupo = e["candidatos"][0]["grupo_id"]
+            items.append(Decision(producto_id=e["producto_id"], grupo_id=grupo, confianza=confianza))
+        return Decisiones(items=items), Uso()
+
+
+def producto(conn, id_, cadena, nombre, marca="La Vaquita", ean=None, categoria="abarrotes", medida=(1000, "ml")):
+    conn.execute(
+        """INSERT INTO productos (id, cadena_id, sku_cadena, ean, nombre, marca, categoria, cantidad_medida, unidad_medida)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+        (id_, cadena, f"sku-{id_}", ean, nombre, marca, categoria, *medida),
+    )
+
+
+def grupo_de(conn, producto_id):
+    return conn.execute("SELECT grupo_id, confianza, metodo FROM producto_grupo WHERE producto_id = %s",
+                        (producto_id,)).fetchone()
+
+
+def correr(conn, juez):
+    return emparejar.ejecutar(conn, EmbedderPalabras(), juez, "modelo-falso")
+
+
+def test_calcula_embeddings_solo_donde_faltan(conn):
+    producto(conn, 99001, "walmart", "Leche entera La Vaquita 1 L")
+    resumen = correr(conn, JuezFalso())
+    assert resumen.embeddings >= 1
+    assert conn.execute("SELECT count(*) AS n FROM productos WHERE activo AND embedding IS NULL").fetchone()["n"] == 0
+    assert correr(conn, JuezFalso()).embeddings == 0
+
+
+def test_ean_identico_sin_llm(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1000 ml", ean="7401234567890")
+    producto(conn, 99002, "latorre", "LA VAQUITA LECHE 1L", ean="7401234567890")
+    juez = JuezFalso()
+    resumen = correr(conn, juez)
+    a, b = grupo_de(conn, 99001), grupo_de(conn, 99002)
+    assert a["grupo_id"] == b["grupo_id"]
+    assert b["metodo"] == "ean" and float(b["confianza"]) == 1.0
+    assert resumen.por_ean == 1 and juez.llamadas == 0
+
+
+def test_ean_se_une_a_grupo_existente(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1000 ml", ean="7401234567890")
+    producto(conn, 99002, "latorre", "Leche La Vaquita 1L", ean="7401234567890")
+    correr(conn, JuezFalso())
+    producto(conn, 99003, "walmart", "Leche Vaquita 1 litro", ean="7401234567890")  # misma cadena que 99001
+    correr(conn, JuezFalso())
+    assert grupo_de(conn, 99003)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]  # nunca dos de la misma cadena
+
+
+def test_llm_confirma_y_une(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    correr(conn, JuezFalso())  # crea el grupo (sin candidatos)
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
+    juez = JuezFalso({99002: ("candidato", 0.93)})
+    resumen = correr(conn, juez)
+    unido = grupo_de(conn, 99002)
+    assert unido["grupo_id"] == grupo_de(conn, 99001)["grupo_id"]
+    assert unido["metodo"] == "llm" and float(unido["confianza"]) == 0.93
+    assert resumen.por_llm == 1 and juez.llamadas == 1
+    candidato = juez.entradas[0][0]["candidatos"][0]
+    assert candidato["presentacion"] == "1 L" and "precio" not in candidato  # el LLM no ve precios
+
+
+@pytest.mark.parametrize("respuesta", [(None, 0.9), ("candidato", 0.5), (123456789, 0.99)])
+def test_llm_dice_que_no_baja_confianza_o_id_ajeno_crea_grupo(conn, respuesta):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 2L", medida=(2000, "ml"))
+    resumen = correr(conn, JuezFalso({99002: respuesta}))
+    assert grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+    assert grupo_de(conn, 99002)["metodo"] == "texto"
+    assert resumen.grupos_nuevos == 1 and resumen.por_llm == 0
+
+
+def test_nunca_dos_productos_de_la_misma_cadena(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    correr(conn, JuezFalso())
+    grupo = grupo_de(conn, 99001)["grupo_id"]
+    producto(conn, 99002, "walmart", "Leche Entera La Vaquita 1L")  # misma cadena: no es candidato
+    juez = JuezFalso({99002: (grupo, 0.99)})
+    correr(conn, juez)
+    assert grupo_de(conn, 99002)["grupo_id"] != grupo
+    assert juez.llamadas == 0
+
+
+def test_otra_categoria_no_es_candidato(conn):
+    producto(conn, 99001, "walmart", "Vaquita 1L")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "Vaquita 1L", categoria="limpieza")
+    juez = JuezFalso()
+    correr(conn, juez)
+    assert juez.llamadas == 0 and grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+
+
+def test_idempotente(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
+    correr(conn, JuezFalso({99002: ("candidato", 0.9)}))
+    antes = conn.execute("SELECT count(*) AS g FROM grupos").fetchone()["g"]
+    juez = JuezFalso({99002: ("candidato", 0.9)})
+    resumen = correr(conn, juez)
+    assert resumen.productos == 0 and juez.llamadas == 0
+    assert conn.execute("SELECT count(*) AS g FROM grupos").fetchone()["g"] == antes
+
+
+def test_juez_caido_deja_sin_decidir(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
+    resumen = correr(conn, JuezFalso(falla=True))
+    assert resumen.sin_decidir == 1 and grupo_de(conn, 99002) is None
+    assert correr(conn, JuezFalso({99002: ("candidato", 0.9)})).por_llm == 1  # se reintenta después
+
+
+def test_sin_juez_crea_grupos_sin_candidatos(conn):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
+    resumen = correr(conn, None)
+    # se procesa una cadena a la vez (latorre antes que walmart): la primera crea el grupo
+    assert grupo_de(conn, 99002) is not None and grupo_de(conn, 99001) is None
+    assert resumen.sin_decidir == 1 and "sin_decidir=1" in resumen.linea()
+
+
+def test_grupo_nuevo_aparece_en_la_busqueda(conn, cliente):
+    producto(conn, 99001, "walmart", "Yogur griego Montaña Azul 500 g", marca="Montaña Azul", medida=(500, "g"))
+    conn.execute("INSERT INTO precios (producto_id, fecha, precio) VALUES (99001, CURRENT_DATE, 18.50)")
+    correr(conn, JuezFalso())
+    r = cliente.get("/productos/buscar", params={"q": "yogur griego"}).json()
+    assert any(p["nombre"] == "Yogur griego Montaña Azul 500 g" for p in r)

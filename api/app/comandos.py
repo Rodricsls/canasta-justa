@@ -30,10 +30,34 @@ def migrar() -> int:
     return 0
 
 
+def emparejar() -> int:
+    """F04: agrupa productos nuevos entre cadenas (EAN, luego embeddings + LLM)."""
+    from psycopg.rows import dict_row
+
+    from app import config
+    from app import emparejar as modulo
+    from app.embeddings import embedder_global
+    from app.ia import obtener_interprete
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        print("Falta DATABASE_URL.", file=sys.stderr)
+        return 1
+    juez = obtener_interprete() if config.openrouter_api_key() else None
+    if juez is None:
+        print("Sin OPENROUTER_API_KEY: solo EAN y grupos nuevos sin candidatos.", file=sys.stderr)
+    with psycopg.connect(url, row_factory=dict_row, autocommit=True) as conn:
+        resumen = modulo.ejecutar(conn, embedder_global(), juez, config.openrouter_model())
+    print(resumen.linea())
+    return 0
+
+
 def main(argv: list[str]) -> int:
-    pendientes = {"emparejar": "F04", "recotizar": "F05"}
+    pendientes = {"recotizar": "F05"}
     if argv == ["migrar"]:
         return migrar()
+    if argv == ["emparejar"]:
+        return emparejar()
     if len(argv) != 1 or argv[0] not in pendientes:
         print("Uso: python -m app.comandos {migrar|emparejar|recotizar}", file=sys.stderr)
         return 2

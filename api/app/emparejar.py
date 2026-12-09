@@ -1,0 +1,238 @@
+"""Emparejamiento entre cadenas (F04): arma los grupos "mismo producto en varias cadenas".
+
+Tres pasos, del más barato y exacto al más caro:
+1. embeddings de los productos que no lo tienen (e5, prefijo "passage:");
+2. EAN idéntico entre cadenas → mismo grupo, sin LLM (ADR-013);
+3. para el resto: 5 grupos más parecidos de otras cadenas y la misma categoría; si el mejor
+   supera el umbral, un LLM decide en lotes; si no hay candidatos o dice que no, grupo nuevo.
+
+Solo procesa productos sin grupo: correrlo dos veces no cambia nada ni repite llamadas.
+"""
+
+import logging
+from dataclasses import dataclass
+
+from psycopg import Connection
+
+from app.embeddings import como_vector
+from app.ia import IANoDisponible, Juez, Uso
+from app.unidades import formatear_presentacion
+
+log = logging.getLogger(__name__)
+
+UMBRAL_CANDIDATO = 0.80
+CONFIANZA_MINIMA = 0.7
+CANDIDATOS = 5
+LOTE_LLM = 20
+LOTE_EMBEDDINGS = 64
+
+
+@dataclass
+class Resumen:
+    productos: int = 0
+    embeddings: int = 0
+    por_ean: int = 0
+    por_llm: int = 0
+    grupos_nuevos: int = 0
+    llamadas_llm: int = 0
+    sin_decidir: int = 0
+
+    def linea(self) -> str:
+        return (
+            f"emparejar: productos={self.productos} embeddings={self.embeddings} por_ean={self.por_ean} "
+            f"por_llm={self.por_llm} grupos_nuevos={self.grupos_nuevos} llamadas_llm={self.llamadas_llm} "
+            f"sin_decidir={self.sin_decidir}"
+        )
+
+
+_SQL_SIN_GRUPO = """
+SELECT p.id, p.cadena_id, p.ean, p.nombre, p.marca, p.categoria, p.cantidad_medida, p.unidad_medida,
+       p.embedding::text AS embedding
+FROM productos p
+WHERE p.activo AND NOT EXISTS (SELECT 1 FROM producto_grupo pg WHERE pg.producto_id = p.id)
+ORDER BY p.cadena_id, p.id
+"""
+
+_SQL_CANDIDATOS = """
+SELECT g.id, g.nombre, g.marca, g.cantidad_medida, g.unidad_medida,
+       1 - (g.embedding <=> %(vec)s::vector) AS similitud
+FROM grupos g
+WHERE g.embedding IS NOT NULL AND g.categoria = %(categoria)s
+  AND NOT EXISTS (SELECT 1 FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
+                  WHERE pg.grupo_id = g.id AND p.cadena_id = %(cadena)s)
+ORDER BY g.embedding <=> %(vec)s::vector
+LIMIT %(limite)s
+"""
+
+
+def _texto_producto(fila: dict) -> str:
+    nombre = fila["nombre"]
+    marca = fila.get("marca")
+    if marca and marca.lower() not in nombre.lower():
+        return f"{marca} {nombre}"
+    return nombre
+
+
+def calcular_embeddings(conn: Connection, embedder) -> int:
+    """productos.embedding donde falta (el worker lo pone en NULL si cambia el nombre)."""
+    filas = conn.execute(
+        "SELECT id, nombre, marca FROM productos WHERE activo AND embedding IS NULL ORDER BY id"
+    ).fetchall()
+    for inicio in range(0, len(filas), LOTE_EMBEDDINGS):
+        lote = filas[inicio : inicio + LOTE_EMBEDDINGS]
+        vectores = embedder.pasajes([_texto_producto(f) for f in lote])
+        with conn.transaction():
+            for fila, vector in zip(lote, vectores, strict=True):
+                conn.execute("UPDATE productos SET embedding = %s::vector WHERE id = %s",
+                             (como_vector(vector), fila["id"]))
+    return len(filas)
+
+
+def _cadena_en_grupo(conn: Connection, grupo_id: int, cadena_id: str) -> bool:
+    return conn.execute(
+        """SELECT 1 FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
+           WHERE pg.grupo_id = %s AND p.cadena_id = %s LIMIT 1""",
+        (grupo_id, cadena_id),
+    ).fetchone() is not None
+
+
+def _unir(conn: Connection, producto: dict, grupo_id: int, confianza: float, metodo: str) -> bool:
+    """Une el producto al grupo si el grupo no tiene ya un producto de esa cadena."""
+    if _cadena_en_grupo(conn, grupo_id, producto["cadena_id"]):
+        return False
+    conn.execute(
+        "INSERT INTO producto_grupo (producto_id, grupo_id, confianza, metodo) VALUES (%s, %s, %s, %s)",
+        (producto["id"], grupo_id, round(min(max(confianza, 0.0), 1.0), 3), metodo),
+    )
+    return True
+
+
+def _crear_grupo(conn: Connection, producto: dict, metodo: str = "texto", confianza: float = 1.0) -> int:
+    grupo_id = conn.execute(
+        """INSERT INTO grupos (nombre, marca, categoria, cantidad_medida, unidad_medida, embedding)
+           SELECT nombre, marca, categoria, cantidad_medida, unidad_medida, embedding FROM productos WHERE id = %s
+           RETURNING id""",
+        (producto["id"],),
+    ).fetchone()["id"]
+    conn.execute(
+        "INSERT INTO producto_grupo (producto_id, grupo_id, confianza, metodo) VALUES (%s, %s, %s, %s)",
+        (producto["id"], grupo_id, confianza, metodo),
+    )
+    return grupo_id
+
+
+def emparejar_por_ean(conn: Connection, productos: list[dict], resumen: Resumen) -> list[dict]:
+    """Agrupa por código de barras idéntico. Devuelve los productos que siguen sin grupo."""
+    restantes = []
+    with conn.transaction():
+        for producto in productos:
+            if not producto["ean"]:
+                restantes.append(producto)
+                continue
+            grupos = conn.execute(
+                """SELECT DISTINCT pg.grupo_id FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
+                   WHERE p.ean = %s AND p.cadena_id <> %s ORDER BY pg.grupo_id""",
+                (producto["ean"], producto["cadena_id"]),
+            ).fetchall()
+            if any(_unir(conn, producto, g["grupo_id"], 1.0, "ean") for g in grupos):
+                resumen.por_ean += 1
+                continue
+            otro = conn.execute(
+                """SELECT 1 FROM productos p WHERE p.activo AND p.ean = %s AND p.cadena_id <> %s
+                   AND NOT EXISTS (SELECT 1 FROM producto_grupo pg WHERE pg.producto_id = p.id) LIMIT 1""",
+                (producto["ean"], producto["cadena_id"]),
+            ).fetchone()
+            if otro is not None:  # el primero de ese EAN crea el grupo; los de otras cadenas se unirán
+                _crear_grupo(conn, producto, "ean", 1.0)
+                resumen.grupos_nuevos += 1
+            else:
+                restantes.append(producto)
+    return restantes
+
+
+def _candidatos(conn: Connection, producto: dict) -> list[dict]:
+    if producto["embedding"] is None:
+        return []
+    filas = conn.execute(
+        _SQL_CANDIDATOS,
+        {"vec": producto["embedding"], "categoria": producto["categoria"], "cadena": producto["cadena_id"], "limite": CANDIDATOS},
+    ).fetchall()
+    if not filas or filas[0]["similitud"] < UMBRAL_CANDIDATO:
+        return []
+    return filas
+
+
+def emparejar_por_similitud(
+    conn: Connection, productos: list[dict], juez: Juez | None, modelo: str, resumen: Resumen
+) -> Uso:
+    """Embeddings proponen, el LLM confirma, en lotes. Sin candidatos → grupo nuevo."""
+    uso = Uso()
+    for inicio in range(0, len(productos), LOTE_LLM):
+        lote = productos[inicio : inicio + LOTE_LLM]
+        with conn.transaction():
+            con_candidatos: dict[int, list[dict]] = {}
+            for producto in lote:
+                candidatos = _candidatos(conn, producto)
+                if candidatos:
+                    con_candidatos[producto["id"]] = candidatos
+                else:
+                    _crear_grupo(conn, producto)
+                    resumen.grupos_nuevos += 1
+            if not con_candidatos:
+                continue
+            if juez is None:
+                resumen.sin_decidir += len(con_candidatos)
+                continue
+            entradas = [
+                {
+                    "producto_id": p["id"],
+                    "nombre": p["nombre"],
+                    "marca": p["marca"],
+                    "presentacion": formatear_presentacion(p["cantidad_medida"], p["unidad_medida"]),
+                    "candidatos": [
+                        {"grupo_id": c["id"], "nombre": c["nombre"], "marca": c["marca"],
+                         "presentacion": formatear_presentacion(c["cantidad_medida"], c["unidad_medida"])}
+                        for c in con_candidatos[p["id"]]
+                    ],
+                }
+                for p in lote
+                if p["id"] in con_candidatos
+            ]
+            try:
+                decisiones, uso_lote = juez.emparejar(entradas, modelo)
+                resumen.llamadas_llm += 1
+                uso = uso + uso_lote
+            except IANoDisponible as error:
+                resumen.llamadas_llm += 1
+                resumen.sin_decidir += len(con_candidatos)
+                log.warning("Lote sin decidir (se reintenta en la próxima corrida): %s", error)
+                continue
+            por_producto = {}
+            for decision in decisiones.items:
+                por_producto.setdefault(decision.producto_id, decision)
+            for producto in lote:
+                if producto["id"] not in con_candidatos:
+                    continue
+                decision = por_producto.get(producto["id"])
+                permitidos = {c["id"] for c in con_candidatos[producto["id"]]}
+                if (
+                    decision is not None
+                    and decision.grupo_id in permitidos
+                    and decision.confianza >= CONFIANZA_MINIMA
+                    and _unir(conn, producto, decision.grupo_id, decision.confianza, "llm")
+                ):
+                    resumen.por_llm += 1
+                else:
+                    _crear_grupo(conn, producto)
+                    resumen.grupos_nuevos += 1
+    return uso
+
+
+def ejecutar(conn: Connection, embedder, juez: Juez | None, modelo: str) -> Resumen:
+    resumen = Resumen()
+    resumen.embeddings = calcular_embeddings(conn, embedder)
+    productos = conn.execute(_SQL_SIN_GRUPO).fetchall()
+    resumen.productos = len(productos)
+    restantes = emparejar_por_ean(conn, productos, resumen)
+    emparejar_por_similitud(conn, restantes, juez, modelo, resumen)
+    return resumen
