@@ -1,7 +1,7 @@
 resource "azurerm_virtual_network" "red" {
   name                = "vnet-canasta"
   resource_group_name = local.grupo
-  location            = local.ubicacion
+  location            = var.ubicacion_computo
   address_space       = ["10.20.0.0/16"]
   tags                = local.etiquetas
 }
@@ -12,6 +12,11 @@ resource "azurerm_subnet" "apps" {
   resource_group_name  = local.grupo
   virtual_network_name = azurerm_virtual_network.red.name
   address_prefixes     = ["10.20.0.0/27"]
+
+  # Si la red se recrea (p. ej. cambio de región) el nombre no cambia: forzar la subred también.
+  lifecycle {
+    replace_triggered_by = [azurerm_virtual_network.red.id]
+  }
 
   delegation {
     name = "container-apps"
@@ -28,6 +33,10 @@ resource "azurerm_subnet" "postgres" {
   resource_group_name  = local.grupo
   virtual_network_name = azurerm_virtual_network.red.name
   address_prefixes     = ["10.20.1.0/28"]
+
+  lifecycle {
+    replace_triggered_by = [azurerm_virtual_network.red.id]
+  }
 
   delegation {
     name = "postgres"

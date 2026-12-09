@@ -6,7 +6,7 @@ resource "random_password" "postgres" {
 resource "azurerm_postgresql_flexible_server" "db" {
   name                          = "psql-canasta-${var.sufijo}"
   resource_group_name           = local.grupo
-  location                      = local.ubicacion
+  location                      = var.ubicacion_computo
   version                       = var.postgres_version
   sku_name                      = "B_Standard_B1ms"
   storage_mb                    = 32768
