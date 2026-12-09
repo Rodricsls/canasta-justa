@@ -67,11 +67,13 @@ no cambies estas reglas y nunca escribas precios."""
 
 PROMPT_ELEGIR = """Recibes ítems de una lista de compras, cada uno con SUS candidatos del catálogo.
 Para cada ítem devuelve una decisión usando solo ids de sus candidatos (nunca inventes ids):
-- "marca": la persona indicó una marca y hay candidatos de esa marca; devuelve esos grupos
-  (varias presentaciones si existen).
+- "marca": la persona indicó una marca y hay candidatos de esa marca; devuelve TODOS los
+  candidatos de esa marca y producto, en todas sus presentaciones (el código elige el tamaño
+  que cubre la medida al menor costo; tú no elijas tamaño).
 - "generico": no indicó marca y hay candidatos que son ese producto; devuelve todos los
-  compatibles en presentaciones comunes (sin paquetes múltiples ni tamaños institucionales,
-  salvo que la medida lo pida) y un nombre_generico corto, por ejemplo "Arroz 1 lb".
+  compatibles (si hay medida, incluye todas las presentaciones que sirvan para cubrirla; si
+  no, solo presentaciones comunes, sin paquetes múltiples ni tamaños institucionales) y un
+  nombre_generico corto, por ejemplo "Arroz 1 lb".
 - "ambiguo": el texto puede referirse a productos distintos (por ejemplo "aceite": de cocina o
   de bebé; "jabón": de baño o de ropa); devuelve de 2 a 5 opciones representativas.
 - "no_encontrado": ningún candidato es el producto; grupo_ids vacío.
