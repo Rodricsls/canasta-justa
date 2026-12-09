@@ -1,7 +1,8 @@
 """Modelos de respuesta, idénticos a contratos/openapi.yaml (components/schemas)."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -147,3 +148,68 @@ class Cotizacion(BaseModel):
     tienda_unica: TiendaUnica
     combinacion: Combinacion
     pendientes: Pendientes
+
+
+# --- F03: canastas guardadas -----------------------------------------------------------------
+
+
+class CanastaNueva(BaseModel):
+    nombre: str = Field(min_length=1, max_length=80)
+    items: list[ItemEntrada] = Field(default_factory=list, max_length=50)
+    excluir_cadenas: list[str] = Field(default_factory=list)
+
+
+class CanastaCambios(BaseModel):
+    nombre: str | None = Field(None, min_length=1, max_length=80)
+    excluir_cadenas: list[str] | None = None
+
+
+class ItemCanasta(BaseModel):
+    id: int
+    grupo_id: int
+    nombre: str
+    cantidad: int
+
+
+class Canasta(BaseModel):
+    id: UUID
+    nombre: str
+    excluir_cadenas: list[str]
+    items: list[ItemCanasta]
+    avisos_no_leidos: int
+    creada_en: datetime
+
+
+class CambioCantidad(BaseModel):
+    cantidad: int = Field(ge=1, le=99)
+
+
+class TotalHistorial(BaseModel):
+    cadena_id: str
+    total_comparable: float
+
+
+class PuntoHistorial(BaseModel):
+    fecha: date
+    tienda_unica: TotalHistorial
+    por_cadena: list[TotalHistorial]
+
+
+class Aviso(BaseModel):
+    id: int
+    fecha: date
+    tipo: Literal["cambio_tienda", "variacion_total", "no_disponible"]
+    mensaje: str
+    datos: dict
+    leido: bool
+
+
+class CambioLeido(BaseModel):
+    leido: bool
+
+
+class ReporteNuevo(BaseModel):
+    tipo: Literal["precio", "emparejamiento"]
+    grupo_id: int
+    cadena_id: str | None = None
+    comentario: str | None = Field(None, max_length=500)
