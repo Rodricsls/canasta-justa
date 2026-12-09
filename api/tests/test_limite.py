@@ -30,3 +30,14 @@ def test_endpoint_responde_429(cliente, monkeypatch):
     assert r.json() == {"detail": "Demasiadas solicitudes: intente de nuevo en un minuto."}
     otra = cliente.post("/cotizaciones", json=cuerpo, headers={"X-Forwarded-For": "198.51.100.1"})
     assert otra.status_code == 200
+
+
+def test_x_forwarded_for_falseado_no_evade_el_limite(cliente, monkeypatch):
+    """El cliente puede inventar los primeros valores; el proxy agrega la IP real al final."""
+    monkeypatch.setenv("RATE_LIMIT_POR_MINUTO", "2")
+    cuerpo = {"items": [{"grupo_id": 9001, "cantidad": 1}]}
+    codigos = [
+        cliente.post("/cotizaciones", json=cuerpo, headers={"X-Forwarded-For": f"10.9.9.{n}, 203.0.113.7"}).status_code
+        for n in range(3)
+    ]
+    assert codigos == [200, 200, 429]

@@ -44,9 +44,12 @@ limite_global = LimitePorIP(config.rate_limit_por_minuto)
 
 
 def ip_de(request: Request) -> str:
+    """IP del cliente. El ingreso de Azure Container Apps agrega la IP real AL FINAL de
+    X-Forwarded-For; los valores anteriores los escribe el cliente y se pueden falsear, así que
+    se usa el último. En local (sin proxy) no hay cabecera y se usa la conexión."""
     reenviada = request.headers.get("x-forwarded-for", "")
     if reenviada:
-        return reenviada.split(",")[0].strip()
+        return reenviada.split(",")[-1].strip()
     return request.client.host if request.client else "desconocida"
 
 
