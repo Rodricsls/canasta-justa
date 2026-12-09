@@ -31,6 +31,17 @@ variable "presupuesto_mensual_usd" {
   default     = 20
 }
 
+variable "ubicacion_computo" {
+  description = <<-EOT
+    Región de la red, PostgreSQL, el entorno de Container Apps y los jobs (deben compartir
+    región). En westus Azure for Students no tiene capacidad para PostgreSQL B1ms
+    (SkuNotAvailable); canadacentral sí y es la siguiente más cercana a Guatemala.
+    Key Vault, identidades y Log Analytics quedan en la región del grupo de recursos.
+  EOT
+  type        = string
+  default     = "canadacentral"
+}
+
 variable "postgres_version" {
   description = "Versión de PostgreSQL Flexible Server."
   type        = string

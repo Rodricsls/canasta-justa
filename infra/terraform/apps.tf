@@ -1,7 +1,7 @@
 resource "azurerm_container_app_environment" "entorno" {
   name                       = "cae-canasta"
   resource_group_name        = local.grupo
-  location                   = local.ubicacion
+  location                   = var.ubicacion_computo
   log_analytics_workspace_id = azurerm_log_analytics_workspace.logs.id
   infrastructure_subnet_id   = azurerm_subnet.apps.id
   tags                       = local.etiquetas

@@ -40,7 +40,7 @@ resource "azurerm_container_app_job" "job" {
 
   name                         = "job-canasta-${each.key}"
   resource_group_name          = local.grupo
-  location                     = local.ubicacion
+  location                     = var.ubicacion_computo
   container_app_environment_id = azurerm_container_app_environment.entorno.id
   workload_profile_name        = "Consumption"
   replica_timeout_in_seconds   = 3600
