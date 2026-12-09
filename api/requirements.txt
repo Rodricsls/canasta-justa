@@ -1,5 +1,6 @@
-# Versiones fijas. El carril Backend agrega aquí lo que necesite (LangChain, embeddings...).
+# Versiones fijas. Lo pesado de IA (PyTorch, sentence-transformers) va en requirements-ia.txt.
 fastapi==0.165.2
 uvicorn==0.55.0
 pydantic==2.14.4
 psycopg[binary]==3.3.9
+psycopg-pool==3.3.4

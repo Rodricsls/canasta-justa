@@ -1,44 +1,48 @@
-"""Esqueleto de la API. El carril Backend e IA implementa aquí los features F01–F06
-siguiendo contratos/openapi.yaml y las guías técnicas del repo de documentación."""
+"""API de Canasta Justa. Contrato: contratos/openapi.yaml.
 
-import os
+F01: /health, /cadenas, /productos/buscar, /productos/{grupo_id}.
+"""
 
-import psycopg
+import logging
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+
+from app import config, db
+from app.embeddings import embedder_global
+from app.errores import manejar_validacion
+from app.rutas import catalogo, salud
+
+logging.basicConfig(level=logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    db.abrir_pool()
+    # Precarga el modelo de embeddings en segundo plano: /health responde desde el inicio
+    # y la primera búsqueda no espera la carga.
+    threading.Thread(target=embedder_global().precargar, daemon=True).start()
+    yield
+    db.cerrar_pool()
+
 
 app = FastAPI(
     title="Canasta Justa API",
     version="1.1.0",
-    description="Contrato: contratos/openapi.yaml. Esqueleto inicial: solo /health.",
+    description="Contrato: contratos/openapi.yaml. Montos en quetzales; la IA interpreta, el código calcula.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:8080").split(",")],
+    allow_origins=config.cors_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_exception_handler(RequestValidationError, manejar_validacion)
 
-
-def _base_datos_ok() -> bool:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        return False
-    try:
-        with psycopg.connect(url, connect_timeout=3) as conn:
-            conn.execute("SELECT 1")
-        return True
-    except psycopg.Error:
-        return False
-
-
-@app.get("/health")
-def health() -> dict:
-    """Salud según el contrato. `llm` y `mlflow` los completa el carril Backend."""
-    dependencias = {"base_datos": _base_datos_ok(), "llm": bool(os.environ.get("OPENROUTER_API_KEY"))}
-    caidas = [nombre for nombre, ok in dependencias.items() if not ok]
-    respuesta = {"estado": "degradado" if caidas else "ok", "dependencias": dependencias}
-    if caidas:
-        respuesta["motivo"] = "No disponible: " + ", ".join(caidas)
-    return respuesta
+app.include_router(salud.router)
+app.include_router(catalogo.router)

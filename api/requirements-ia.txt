@@ -1,0 +1,5 @@
+# Solo en la imagen de la api (no en CI): embeddings locales en CPU (ADR-005).
+# El índice de PyTorch CPU evita bajar las librerías CUDA (~2 GB).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+sentence-transformers==6.3.0

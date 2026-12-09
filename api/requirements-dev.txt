@@ -2,3 +2,6 @@
 pytest==8.4.2
 httpx==0.29.0
 ruff==0.17.6
+# Prueba de contrato (valida respuestas contra contratos/openapi.yaml)
+PyYAML==6.0.4
+jsonschema==4.26.0
