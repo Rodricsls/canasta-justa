@@ -1,0 +1,174 @@
+"""Consultas del catálogo (F01): cadenas, búsqueda híbrida y detalle de un grupo.
+
+La búsqueda combina dos rankings con Reciprocal Rank Fusion (RRF, k=60):
+- semántico: distancia coseno entre el embedding de la consulta y grupos.embedding;
+- texto: word_similarity de pg_trgm sobre grupos.nombre.
+RRF suma 1/(60 + posición) de cada ranking: premia lo que sale arriba en ambos sin calibrar
+escalas distintas. Si no hay embedding (modelo no disponible o grupos sin calcular), solo texto.
+"""
+
+from decimal import Decimal
+
+from psycopg import Connection
+
+from app import unidades
+from app.embeddings import como_vector
+
+UMBRAL_TEXTO = 0.3
+CANDIDATOS_POR_RANKING = 50
+K_RRF = 60
+
+_SQL_BUSCAR = """
+WITH sem AS (
+    SELECT id, row_number() OVER (ORDER BY d) AS r
+    FROM (SELECT id, embedding <=> %(vec)s::vector AS d
+          FROM grupos
+          WHERE embedding IS NOT NULL AND %(vec)s::vector IS NOT NULL
+          ORDER BY d LIMIT %(candidatos)s) s
+),
+txt AS (
+    SELECT id, row_number() OVER (ORDER BY sim DESC) AS r
+    FROM (SELECT id, word_similarity(%(q)s, nombre) AS sim
+          FROM grupos
+          WHERE word_similarity(%(q)s, nombre) >= %(umbral)s
+          ORDER BY sim DESC LIMIT %(candidatos)s) t
+)
+SELECT c.id,
+       COALESCE(1.0 / (%(k)s + c.r_sem), 0) + COALESCE(1.0 / (%(k)s + c.r_txt), 0) AS puntaje
+FROM (SELECT COALESCE(sem.id, txt.id) AS id, sem.r AS r_sem, txt.r AS r_txt
+      FROM sem FULL OUTER JOIN txt ON txt.id = sem.id) c
+WHERE EXISTS (SELECT 1 FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
+              WHERE pg.grupo_id = c.id AND p.activo)
+ORDER BY puntaje DESC, c.id
+LIMIT %(limite)s
+"""
+
+_SQL_GRUPOS = """
+SELECT id, nombre, marca, categoria, cantidad_medida, unidad_medida
+FROM grupos WHERE id = ANY(%(ids)s)
+"""
+
+# Un precio por grupo y cadena: el más reciente de cada producto activo; si una cadena tiene
+# dos productos en el mismo grupo, gana el disponible y más barato.
+_SQL_PRECIOS = """
+SELECT DISTINCT ON (pg.grupo_id, p.cadena_id)
+       pg.grupo_id, p.cadena_id, p.id AS producto_id, p.nombre AS nombre_en_cadena,
+       p.url, p.cantidad_medida, p.unidad_medida,
+       pr.precio, pr.precio_regular, pr.disponible, pr.fecha
+FROM producto_grupo pg
+JOIN productos p ON p.id = pg.producto_id AND p.activo
+JOIN LATERAL (SELECT precio, precio_regular, disponible, fecha FROM precios
+              WHERE producto_id = p.id ORDER BY fecha DESC LIMIT 1) pr ON true
+WHERE pg.grupo_id = ANY(%(ids)s)
+ORDER BY pg.grupo_id, p.cadena_id, pr.disponible DESC, pr.precio ASC, p.id
+"""
+
+_SQL_IMAGENES = """
+SELECT DISTINCT ON (pg.grupo_id) pg.grupo_id, p.imagen_url
+FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
+WHERE pg.grupo_id = ANY(%(ids)s) AND p.activo AND p.imagen_url IS NOT NULL
+ORDER BY pg.grupo_id, p.id
+"""
+
+_SQL_HISTORIAL = """
+SELECT p.cadena_id, pr.fecha, pr.precio, pr.precio_regular
+FROM producto_grupo pg
+JOIN productos p ON p.id = pg.producto_id AND p.activo
+JOIN precios pr ON pr.producto_id = p.id
+WHERE pg.grupo_id = %(id)s
+ORDER BY p.cadena_id, pr.fecha, p.id
+"""
+
+
+def _float(valor: Decimal | None) -> float | None:
+    return None if valor is None else float(valor)
+
+
+def listar_cadenas(conn: Connection) -> list[dict]:
+    return conn.execute("SELECT id, nombre, grupo_empresarial FROM cadenas ORDER BY nombre").fetchall()
+
+
+def buscar_ids(conn: Connection, q: str, vector: list[float] | None, limite: int) -> list[int]:
+    filas = conn.execute(
+        _SQL_BUSCAR,
+        {
+            "q": q,
+            "vec": como_vector(vector),
+            "umbral": UMBRAL_TEXTO,
+            "candidatos": CANDIDATOS_POR_RANKING,
+            "k": K_RRF,
+            "limite": limite,
+        },
+    ).fetchall()
+    return [f["id"] for f in filas]
+
+
+def _precio_cadena(fila: dict, grupo: dict) -> dict:
+    disponible = bool(fila["disponible"])
+    cantidad = fila["cantidad_medida"] if fila["cantidad_medida"] is not None else grupo["cantidad_medida"]
+    unidad = fila["unidad_medida"] if fila["unidad_medida"] is not None else grupo["unidad_medida"]
+    unitario, referencia = unidades.precio_unitario(fila["precio"], cantidad, unidad) if disponible else (None, None)
+    return {
+        "cadena_id": fila["cadena_id"],
+        "producto_id": fila["producto_id"],
+        "nombre_en_cadena": fila["nombre_en_cadena"],
+        "precio": _float(fila["precio"]) if disponible else None,
+        "precio_regular": _float(fila["precio_regular"]) if disponible else None,
+        "precio_unitario": _float(unitario),
+        "unidad_referencia": referencia,
+        "disponible": disponible,
+        "url": fila["url"],
+        "fecha": fila["fecha"],
+    }
+
+
+def resumenes_de_grupos(conn: Connection, ids: list[int]) -> list[dict]:
+    """GrupoResumen de cada id, en el mismo orden. F02 y F06 lo reutilizan (opciones, candidatos)."""
+    if not ids:
+        return []
+    grupos = {g["id"]: g for g in conn.execute(_SQL_GRUPOS, {"ids": ids}).fetchall()}
+    imagenes = {f["grupo_id"]: f["imagen_url"] for f in conn.execute(_SQL_IMAGENES, {"ids": ids}).fetchall()}
+    precios: dict[int, list[dict]] = {}
+    for fila in conn.execute(_SQL_PRECIOS, {"ids": ids}).fetchall():
+        grupo = grupos[fila["grupo_id"]]
+        precios.setdefault(fila["grupo_id"], []).append(_precio_cadena(fila, grupo))
+    resultado = []
+    for grupo_id in ids:
+        grupo = grupos.get(grupo_id)
+        if grupo is None:
+            continue
+        resultado.append(
+            {
+                "grupo_id": grupo["id"],
+                "nombre": grupo["nombre"],
+                "marca": grupo["marca"],
+                "categoria": grupo["categoria"],
+                "presentacion": unidades.formatear_presentacion(grupo["cantidad_medida"], grupo["unidad_medida"]),
+                "imagen_url": imagenes.get(grupo_id),
+                "precios": precios.get(grupo_id, []),
+            }
+        )
+    return resultado
+
+
+def buscar(conn: Connection, q: str, vector: list[float] | None, limite: int) -> list[dict]:
+    return resumenes_de_grupos(conn, buscar_ids(conn, q, vector, limite))
+
+
+def detalle(conn: Connection, grupo_id: int) -> dict | None:
+    resumenes = resumenes_de_grupos(conn, [grupo_id])
+    if not resumenes:
+        return None
+    historial = conn.execute(_SQL_HISTORIAL, {"id": grupo_id}).fetchall()
+    return {
+        **resumenes[0],
+        "historial": [
+            {
+                "cadena_id": h["cadena_id"],
+                "fecha": h["fecha"],
+                "precio": float(h["precio"]),
+                "precio_regular": _float(h["precio_regular"]),
+            }
+            for h in historial
+        ],
+    }
