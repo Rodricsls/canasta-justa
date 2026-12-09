@@ -1,2 +1,4 @@
-# Versiones fijas. El carril Nube y datos agrega aquí lo que necesite (httpx, selectolax...).
+# Versiones fijas. El carril Nube y datos agrega aquí lo que necesite.
 psycopg[binary]==3.3.9
+httpx==0.29.0
+tzdata==2026.6

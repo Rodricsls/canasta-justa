@@ -1,0 +1,47 @@
+[
+  {
+    "productId": "3665",
+    "productName": "Papel Higiénico Doble Hoja Esencias Scott",
+    "brand": "SCOTT",
+    "link": "https://www.latorre.com.gt/papel-higienico-doble-hoja-esencias-scott-108172/p",
+    "categories": [
+      "/Limpieza y Cuidado del Hogar/Desechables/Papel Higiénico/",
+      "/Limpieza y Cuidado del Hogar/Desechables/",
+      "/Limpieza y Cuidado del Hogar/"
+    ],
+    "Contenido Neto": [
+      "4und."
+    ],
+    "allSpecifications": [
+      "Contenido Neto"
+    ],
+    "items": [
+      {
+        "itemId": "3655",
+        "ean": "7441008175582",
+        "name": "Papel Higiénico Doble Hoja Esencias Scott",
+        "nameComplete": "Papel Higiénico Doble Hoja Esencias Scott",
+        "measurementUnit": "un",
+        "unitMultiplier": 1.0,
+        "images": [
+          {
+            "imageUrl": "https://latorremx.vteximg.com.br/arquivos/ids/198888/108172-frontal.jpg?v=638877721923670000"
+          }
+        ],
+        "sellers": [
+          {
+            "sellerId": "1",
+            "sellerDefault": true,
+            "commertialOffer": {
+              "Price": 26.5,
+              "ListPrice": 26.5,
+              "PriceWithoutDiscount": 26.5,
+              "IsAvailable": true,
+              "AvailableQuantity": 100
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
