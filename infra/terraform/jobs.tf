@@ -7,6 +7,12 @@ locals {
     "database-url"       = azurerm_key_vault_secret.database_url.versionless_id
     "openrouter-api-key" = azurerm_key_vault_secret.openrouter.versionless_id
   }
+  # Walmart: uso académico por decisión del equipo (ADR-014 en el repo de documentación)
+  entorno_recolectar = {
+    CADENAS_ACTIVAS        = "walmart,latorre"
+    SCRAPER_USER_AGENT     = "CanastaJustaBot/1.0 (+https://github.com/Rodricsls/canasta-justa)"
+    SCRAPER_PAUSA_SEGUNDOS = "2"
+  }
   jobs = {
     recolectar = {
       imagen   = local.imagenes.worker
@@ -104,11 +110,12 @@ resource "azurerm_container_app_job" "job" {
         }
       }
 
+      # Variables del scraper (F10): mismos valores que .env.example
       dynamic "env" {
-        for_each = each.key == "recolectar" ? [1] : []
+        for_each = each.key == "recolectar" ? local.entorno_recolectar : {}
         content {
-          name  = "CADENAS_ACTIVAS"
-          value = "walmart,latorre"
+          name  = env.key
+          value = env.value
         }
       }
     }
