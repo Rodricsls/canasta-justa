@@ -59,8 +59,8 @@ datos (`esquema.sql`), variables de entorno (`variables.md`) y respuestas de eje
 
 Container Apps (api, web y jobs diarios), PostgreSQL Flexible privado con pgvector, Container
 Registry, Key Vault con identidades administradas, Log Analytics y alerta de presupuesto, todo
-con Terraform. El despliegue corre en `main` con aprobación manual y autenticación OIDC (sin
-contraseñas en GitHub). Instrucciones: [`infra/bootstrap/README.md`](infra/bootstrap/README.md).
+con Terraform. El despliegue se lanza a mano desde Actions sobre `main`, con aprobación y autenticación
+OIDC (sin contraseñas en GitHub). Instrucciones: [`infra/bootstrap/README.md`](infra/bootstrap/README.md).
 
 ## Seguridad
 

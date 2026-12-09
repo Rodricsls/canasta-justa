@@ -1,11 +1,10 @@
-# Despliegue a Azure. Solo en main (código ya revisado) y con aprobación manual en el ambiente
-# "produccion". Autenticación por OIDC con la identidad creada en infra/bootstrap: no hay
-# contraseñas ni claves guardadas en GitHub.
+# Despliegue a Azure: se lanza a mano (Actions → deploy → Run workflow) cuando el equipo quiere
+# publicar lo que hay en main, no en cada merge. Corre siempre sobre main (código revisado) y
+# pide aprobación en el ambiente "produccion". Autenticación por OIDC con la identidad creada
+# en infra/bootstrap: no hay contraseñas ni claves guardadas en GitHub.
 name: deploy
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +30,8 @@ env:
 jobs:
   construir:
     name: Construir y publicar imágenes
-    if: vars.AZURE_CLIENT_ID != ''
+    # Solo desde main: las credenciales federadas no aceptan otras ramas.
+    if: vars.AZURE_CLIENT_ID != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
