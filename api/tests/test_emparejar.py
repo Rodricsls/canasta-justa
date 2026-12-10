@@ -10,6 +10,14 @@ from app import emparejar
 from app.ia import Decision, Decisiones, IANoDisponible, Uso
 
 
+@pytest.fixture(autouse=True)
+def sin_esperas(monkeypatch):
+    """La pausa antes de reintentar un lote no hace esperar a las pruebas."""
+    pausas = []
+    monkeypatch.setattr(emparejar.time, "sleep", pausas.append)
+    return pausas
+
+
 class EmbedderPalabras:
     """Bolsa de palabras normalizada a 384 dimensiones: mismo vocabulario → vectores cercanos."""
 
@@ -31,16 +39,17 @@ class EmbedderPalabras:
 class JuezFalso:
     """Responde por producto_id según `respuestas` {producto_id: (grupo_id | "candidato", confianza)}."""
 
-    def __init__(self, respuestas=None, falla=False):
+    def __init__(self, respuestas=None, falla=False, fallas=0):
         self.respuestas = respuestas or {}
-        self.falla = falla
+        self.falla = falla  # siempre falla
+        self.fallas = fallas  # falla solo las primeras N llamadas (p. ej. un 429 pasajero)
         self.llamadas = 0
         self.entradas = []
 
     def emparejar(self, entradas, modelo):
         self.llamadas += 1
         self.entradas.append(entradas)
-        if self.falla:
+        if self.falla or self.llamadas <= self.fallas:
             raise IANoDisponible("caído")
         items = []
         for e in entradas:
@@ -158,9 +167,21 @@ def test_juez_caido_deja_sin_decidir(conn):
     producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
     correr(conn, JuezFalso())
     producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
-    resumen = correr(conn, JuezFalso(falla=True))
+    juez = JuezFalso(falla=True)
+    resumen = correr(conn, juez)
+    assert juez.llamadas == 2 and resumen.llamadas_llm == 2  # un reintento con pausa
     assert resumen.sin_decidir == 1 and grupo_de(conn, 99002) is None
     assert correr(conn, JuezFalso({99002: ("candidato", 0.9)})).por_llm == 1  # se reintenta después
+
+
+def test_rechazo_pasajero_se_reintenta_tras_una_pausa(conn, sin_esperas):
+    producto(conn, 99001, "walmart", "Leche Entera La Vaquita 1L")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "latorre", "La Vaquita leche entera 1L")
+    juez = JuezFalso({99002: ("candidato", 0.9)}, fallas=1)
+    resumen = correr(conn, juez)
+    assert sin_esperas == [emparejar.PAUSA_REINTENTO]
+    assert resumen.por_llm == 1 and resumen.sin_decidir == 0 and resumen.llamadas_llm == 2
 
 
 def test_sin_juez_crea_grupos_sin_candidatos(conn):
