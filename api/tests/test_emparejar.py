@@ -231,3 +231,61 @@ def test_llm_debe_confirmar_marca_variedad_y_presentacion(conn):
              medida=(150, "ml"))
     correr(conn, JuezFalso({99002: ("candidato", 0.95, True, False, True)}))  # otra variedad
     assert grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+
+
+@pytest.mark.parametrize(
+    ("nombre", "esperado"),
+    [
+        ("Leche Dos Pinos Entera Pinito 6 Pack - 1 L c/u", 6),
+        ("Atún La Sirena en trocitos vegetal 3 pack - 142 g", 3),
+        ("Galleta Gamesa Mamut Pack 8 Unidades", 8),
+        ("Cerveza Gallo Six Pack lata", 6),
+        ("Agua Pura Salvavidas 6 x 600 ml", 6),
+        ("Leche UHT Entera Dos Pinos", 1),
+        ("Jabón Olimpo Líquido Antibacterial Doypack- 2000ml", 1),  # doypack es una bolsa
+        ("Frijoles Volteados La Chula Doy Pack 800 g", 1),  # el 800 es la medida
+        ("Papel Higiénico Charmin Ultra Strong - 12 Uds", 1),  # contenido de un artículo
+        ("Pañales Huggies Etapa 2/M - 56 Unidades", 1),
+    ],
+)
+def test_unidades_paquete(nombre, esperado):
+    assert emparejar.unidades_paquete(nombre) == esperado
+
+
+@pytest.mark.parametrize(
+    ("nombre", "esperado"),
+    [
+        ("Shampoo y Acondicionador Herbal Essences Argan Oil", True),
+        ("Kit dental Equate Avengers crema y cepillo", True),
+        ("Duo Pack Shampoo 370 ml + Acondicionador 190 ml", True),
+        ("Kit Kat Chocolate Dark", False),
+        ("Acondicionador Argán Oil Of Morocco Herbal Essences", False),
+    ],
+)
+def test_es_combo(nombre, esperado):
+    assert emparejar.es_combo(nombre) is esperado
+
+
+def test_paquete_no_es_candidato_de_la_unidad(conn):
+    producto(conn, 99001, "latorre", "Leche UHT Entera Dos Pinos", marca="Dos Pinos")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "walmart", "Leche Dos Pinos Entera 6 Pack - 1 L c/u", marca="Dos Pinos")
+    juez = JuezFalso({99002: ("candidato", 0.95)})
+    resumen = correr(conn, juez)
+    assert juez.llamadas == 0 and resumen.por_llm == 0  # el código lo descarta antes del LLM
+    assert grupo_de(conn, 99002)["grupo_id"] != grupo_de(conn, 99001)["grupo_id"]
+
+
+def test_revisa_uniones_llm_anteriores_y_las_corrige(conn):
+    """Una unión hecha antes de la regla (paquete de 6 con una unidad) se suelta y se reprocesa."""
+    producto(conn, 99001, "latorre", "Leche UHT Entera Dos Pinos", marca="Dos Pinos")
+    correr(conn, JuezFalso())
+    producto(conn, 99002, "walmart", "Leche Dos Pinos Entera 6 Pack - 1 L c/u", marca="Dos Pinos")
+    grupo = grupo_de(conn, 99001)["grupo_id"]
+    conn.execute("INSERT INTO producto_grupo (producto_id, grupo_id, confianza, metodo) VALUES (99002, %s, 0.9, 'llm')",
+                 (grupo,))
+    resumen = correr(conn, JuezFalso())
+    assert resumen.separados == 1 and "separados=1" in resumen.linea()
+    nuevo = grupo_de(conn, 99002)
+    assert nuevo is not None and nuevo["grupo_id"] != grupo  # quedó en su propio grupo
+    assert correr(conn, JuezFalso()).separados == 0  # idempotente

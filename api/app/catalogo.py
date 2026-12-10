@@ -1,12 +1,17 @@
 """Consultas del catálogo (F01): cadenas, búsqueda híbrida y detalle de un grupo.
 
-La búsqueda combina dos rankings con Reciprocal Rank Fusion (RRF, k=60):
+La búsqueda combina tres rankings con Reciprocal Rank Fusion (RRF, k=60):
 - semántico: distancia coseno entre el embedding de la consulta y grupos.embedding;
-- texto: word_similarity de pg_trgm sobre grupos.nombre.
-RRF suma 1/(60 + posición) de cada ranking: premia lo que sale arriba en ambos sin calibrar
-escalas distintas. Si no hay embedding (modelo no disponible o grupos sin calcular), solo texto.
+- texto: word_similarity de pg_trgm sobre grupos.nombre;
+- inicio: grupos cuyo nombre EMPIEZA con la consulta (sin acentos, singular o plural), con peso
+  doble. Sin este ranking, "azúcar" traía "Bebida … Sin Azúcar" antes que el azúcar, y "sal"
+  traía "Mantequilla Con Sal": los nombres del catálogo empiezan por lo que el producto es.
+RRF suma 1/(60 + posición) de cada ranking: premia lo que sale arriba en varios sin calibrar
+escalas distintas. Si no hay embedding (modelo no disponible o grupos sin calcular), sin semántico.
 """
 
+import re
+import unicodedata
 from decimal import Decimal
 
 from psycopg import Connection
@@ -17,6 +22,7 @@ from app.embeddings import como_vector
 UMBRAL_TEXTO = 0.3
 CANDIDATOS_POR_RANKING = 50
 K_RRF = 60
+PESO_INICIO = 2.0
 
 _SQL_BUSCAR = """
 WITH sem AS (
@@ -32,11 +38,23 @@ txt AS (
           FROM grupos
           WHERE word_similarity(%(q)s, nombre) >= %(umbral)s
           ORDER BY sim DESC LIMIT %(candidatos)s) t
+),
+ini AS (
+    SELECT id, row_number() OVER (ORDER BY length(nombre), id) AS r
+    FROM (SELECT id, nombre
+          FROM grupos
+          WHERE %(patron)s <> ''
+            AND lower(translate(nombre, 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun')) ~ %(patron)s
+          ORDER BY length(nombre), id LIMIT %(candidatos)s) i
 )
 SELECT c.id,
-       COALESCE(1.0 / (%(k)s + c.r_sem), 0) + COALESCE(1.0 / (%(k)s + c.r_txt), 0) AS puntaje
-FROM (SELECT COALESCE(sem.id, txt.id) AS id, sem.r AS r_sem, txt.r AS r_txt
-      FROM sem FULL OUTER JOIN txt ON txt.id = sem.id) c
+       COALESCE(1.0 / (%(k)s + c.r_sem), 0) + COALESCE(1.0 / (%(k)s + c.r_txt), 0)
+       + COALESCE(%(peso_inicio)s / (%(k)s + c.r_ini), 0) AS puntaje
+FROM (SELECT id, min(r_sem) AS r_sem, min(r_txt) AS r_txt, min(r_ini) AS r_ini
+      FROM (SELECT id, r AS r_sem, NULL::bigint AS r_txt, NULL::bigint AS r_ini FROM sem
+            UNION ALL SELECT id, NULL, r, NULL FROM txt
+            UNION ALL SELECT id, NULL, NULL, r FROM ini) u
+      GROUP BY id) c
 WHERE EXISTS (SELECT 1 FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
               WHERE pg.grupo_id = c.id AND p.activo)
 ORDER BY puntaje DESC, c.id
@@ -88,6 +106,15 @@ def listar_cadenas(conn: Connection) -> list[dict]:
     return conn.execute("SELECT id, nombre, grupo_empresarial FROM cadenas ORDER BY nombre").fetchall()
 
 
+def patron_inicio(q: str) -> str:
+    """Regex para "el nombre empieza con la consulta": sin acentos, en minúsculas, solo letras,
+    números y espacios (así el texto del usuario nunca se interpreta como regex), y acepta el
+    plural ("huevo" encuentra "Huevos"). Consulta vacía tras limpiar → '' (ranking apagado)."""
+    sin_acentos = "".join(c for c in unicodedata.normalize("NFKD", q.lower()) if not unicodedata.combining(c))
+    limpio = " ".join(re.sub(r"[^a-z0-9 ]", " ", sin_acentos).split())
+    return f"^{limpio}(s|es)?( |$)" if limpio else ""
+
+
 def buscar_ids(conn: Connection, q: str, vector: list[float] | None, limite: int) -> list[int]:
     filas = conn.execute(
         _SQL_BUSCAR,
@@ -97,6 +124,8 @@ def buscar_ids(conn: Connection, q: str, vector: list[float] | None, limite: int
             "umbral": UMBRAL_TEXTO,
             "candidatos": CANDIDATOS_POR_RANKING,
             "k": K_RRF,
+            "patron": patron_inicio(q),
+            "peso_inicio": PESO_INICIO,
             "limite": limite,
         },
     ).fetchall()

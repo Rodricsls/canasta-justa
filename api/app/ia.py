@@ -73,7 +73,9 @@ class Decisiones(BaseModel):
 PROMPT_EMPAREJAR = """Decides si un producto de un supermercado es el mismo que alguno de sus
 candidatos de otro supermercado. "El mismo" exige las tres cosas: misma marca, misma variedad
 (sabor, aroma, tipo, línea: "Total Encías" no es "Total Limpieza Interdental"; "girasol" no es
-"maíz y soya") y presentación equivalente (1000 ml = 1 L; 454 g = 1 lb; 2 unidades no es 3).
+"maíz y soya") y presentación equivalente (1000 ml = 1 L; 454 g = 1 lb; 2 unidades no es 3; un
+paquete de 6 no es una unidad aunque cada una mida 1 L; un kit o combo, como "Shampoo y
+Acondicionador", no es uno de sus productos por separado).
 Para cada producto elige el candidato más probable (o null si ninguno se parece) y responde con
 honestidad misma_marca, misma_variedad y misma_presentacion para ESE candidato, y tu confianza de
 0 a 1 de que es exactamente el mismo producto. Ante la duda, false. Nunca uses un id que no esté
