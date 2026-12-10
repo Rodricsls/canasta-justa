@@ -5,6 +5,7 @@ import { Cargando, MensajeError, Vacio } from "../componentes/Estados";
 import { GuardarCanasta } from "../componentes/GuardarCanasta";
 import { ResultadoCotizacion } from "../componentes/ResultadoCotizacion";
 import { TarjetaProducto } from "../componentes/TarjetaProducto";
+import { listaConEleccion } from "../lib/eleccion";
 
 type Modo = "lista" | "buscar" | "foto";
 const MODOS: { id: Modo; texto: string }[] = [
@@ -55,7 +56,6 @@ const MAX_LISTA = 1000;
 function CotizarLista() {
   const [lista, setLista] = useState("");
   const [cot, setCot] = useState<Cotizacion>();
-  const [previos, setPrevios] = useState<ItemCotizado[]>([]);
   const [cargando, setCargando] = useState(false);
   const [eligiendo, setEligiendo] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -69,7 +69,6 @@ function CotizarLista() {
     setCargando(true);
     setError(undefined);
     setCot(undefined);
-    setPrevios([]);
     try {
       setCot(await api.cotizar({ lista: texto }));
     } catch (e) {
@@ -79,21 +78,16 @@ function CotizarLista() {
     }
   };
 
-  // Al elegir una opción de un ambiguo, se re-cotiza con `items` (resueltos + elegido) y los
-  // demás pendientes se conservan en pantalla para que no se pierdan.
+  // Al elegir una opción de un ambiguo, se re-cotiza la lista con el texto del ambiguo cambiado
+  // por la opción (ver listaConEleccion). Es una llamada más al modelo (~3 s).
   const elegir = async (item: ItemCotizado, opcion: GrupoResumen) => {
     if (!cot) return;
-    const items = cot.items
-      .filter((i) => i.estado === "resuelto" && i.grupo_id != null)
-      .map((i) => ({ grupo_id: i.grupo_id!, cantidad: i.cantidad ?? 1 }));
-    items.push({ grupo_id: opcion.grupo_id, cantidad: item.cantidad ?? 1 });
-    const pendientes = [...previos, ...cot.items.filter((i) => i.estado !== "resuelto")].filter((i) => i !== item);
+    const nuevaLista = listaConEleccion(cot.items, item, opcion);
     setEligiendo(true);
     setError(undefined);
     try {
-      const nueva = await api.cotizar({ items });
-      setCot(nueva);
-      setPrevios(pendientes);
+      setCot(await api.cotizar({ lista: nuevaLista }));
+      setLista(nuevaLista);
     } catch (e) {
       setError(e);
     } finally {
@@ -149,7 +143,6 @@ function CotizarLista() {
       {cot && (
         <ResultadoCotizacion
           cotizacion={cot}
-          pendientesPrevios={previos}
           alElegir={elegir}
           eligiendo={eligiendo}
           acciones={<GuardarCanasta items={itemsParaGuardar} />}

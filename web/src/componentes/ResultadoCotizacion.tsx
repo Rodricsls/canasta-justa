@@ -6,8 +6,6 @@ import { useCadenas } from "../lib/hooks";
 
 interface Props {
   cotizacion: Cotizacion;
-  /** Pendientes de rondas anteriores (ambiguos sin elegir y no encontrados) que la API ya no ve. */
-  pendientesPrevios?: ItemCotizado[];
   /** Si se pasa, los ambiguos muestran sus opciones como botones. */
   alElegir?: (item: ItemCotizado, opcion: GrupoResumen) => void;
   eligiendo?: boolean;
@@ -15,14 +13,11 @@ interface Props {
 }
 
 /** Resultado de una cotización tal como lo da la API: el front no recalcula ningún monto. */
-export function ResultadoCotizacion({ cotizacion: c, pendientesPrevios = [], alElegir, eligiendo, acciones }: Props) {
+export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, acciones }: Props) {
   const { nombre } = useCadenas();
   const resueltos = c.items.filter((i) => i.estado === "resuelto");
-  const ambiguos = [...c.items.filter((i) => i.estado === "ambiguo"), ...pendientesPrevios.filter((i) => i.estado === "ambiguo")];
-  const noEncontrados = [
-    ...c.items.filter((i) => i.estado === "no_encontrado"),
-    ...pendientesPrevios.filter((i) => i.estado === "no_encontrado"),
-  ];
+  const ambiguos = c.items.filter((i) => i.estado === "ambiguo");
+  const noEncontrados = c.items.filter((i) => i.estado === "no_encontrado");
   const textoDe = (indice: number) => c.items.find((i) => i.indice === indice)?.nombre ?? c.items.find((i) => i.indice === indice)?.texto ?? `#${indice}`;
   const cadenasOrden = [...c.por_cadena].sort((a, b) => a.total_comparable - b.total_comparable);
   const hayTienda = resueltos.length > 0 && c.tienda_unica.cadena_id;

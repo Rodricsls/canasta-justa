@@ -136,6 +136,38 @@ function cotizarItems(items: ItemEntrada[], excluir: string[], catalogo: Map<num
   };
 }
 
+/**
+ * Cotiza una `lista` con el ejemplo del contrato. Si la lista ya trae el nombre de una opción de
+ * un ambiguo (la pantalla lo pone ahí al elegir), ese ítem sale resuelto: así la demo sin backend
+ * no vuelve a preguntar lo mismo. Los demás ítems conservan su estado.
+ */
+function cotizarLista(lista: string, catalogo: Map<number, GrupoResumen>): Cotizacion {
+  const base = cotizacionJson as Cotizacion;
+  const texto = lista.toLowerCase();
+  const elegidos = new Map<number, GrupoResumen>();
+  for (const it of base.items) {
+    const opcion = it.estado === "ambiguo" ? it.opciones?.find((o) => texto.includes(o.nombre.toLowerCase())) : undefined;
+    if (opcion) elegidos.set(it.indice, opcion);
+  }
+  if (elegidos.size === 0) return copia(base);
+
+  const entrada: ItemEntrada[] = base.items.flatMap((it) => {
+    const elegido = elegidos.get(it.indice);
+    if (elegido) return [{ grupo_id: elegido.grupo_id, cantidad: it.cantidad ?? 1 }];
+    return it.estado === "resuelto" && it.grupo_id != null ? [{ grupo_id: it.grupo_id, cantidad: it.cantidad ?? 1 }] : [];
+  });
+  const cot = cotizarItems(entrada, [], catalogo);
+  const resto = base.items
+    .filter((it) => it.estado !== "resuelto" && !elegidos.has(it.indice))
+    .map((it, k) => ({ ...copia(it), indice: cot.items.length + k }));
+  cot.items.push(...resto);
+  cot.pendientes = {
+    ambiguos: resto.filter((i) => i.estado === "ambiguo").map((i) => i.indice),
+    no_encontrados: resto.filter((i) => i.estado === "no_encontrado").map((i) => i.indice),
+  };
+  return cot;
+}
+
 const CLAVE_MEMORIA = "canasta-justa:ejemplos";
 
 export function crearClienteEjemplos(opciones: { demoraMs?: number; persistir?: boolean } = {}): ClienteApi {
@@ -218,7 +250,7 @@ export function crearClienteEjemplos(opciones: { demoraMs?: number; persistir?: 
         return fallar(Number(codigo), detalles[codigo]);
       }
       if (s.items) return esperar(cotizarItems(s.items, s.excluir_cadenas ?? [], catalogo));
-      return esperar(cotizacionJson as Cotizacion);
+      return esperar(cotizarLista(s.lista ?? "", catalogo));
     },
     crearCanasta: (nueva) => {
       const id = crypto.randomUUID();
