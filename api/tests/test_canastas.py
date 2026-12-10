@@ -166,3 +166,56 @@ def test_reportes(cliente):
     r = cliente.post("/reportes", json={"tipo": "precio", "grupo_id": 999999})
     assert r.status_code == 422 and "no existe el producto" in r.json()["detail"]
     assert cliente.post("/reportes", json={"tipo": "otro", "grupo_id": 9001}).status_code == 422
+
+
+def test_altas_simultaneas_del_mismo_producto_se_suman():
+    """Dos conexiones agregan el mismo grupo a la vez: la segunda espera y suma (antes, 500)."""
+    import os
+    import threading
+
+    import psycopg
+    from psycopg.rows import dict_row
+
+    from app import canastas
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        pytest.skip("Sin DATABASE_URL")
+    canasta_id = uuid.uuid4()
+    with psycopg.connect(url, row_factory=dict_row, autocommit=True) as preparar:
+        grupo_id = preparar.execute(
+            "INSERT INTO grupos (nombre, categoria) VALUES ('Prueba concurrencia', 'abarrotes') RETURNING id"
+        ).fetchone()["id"]
+        preparar.execute("INSERT INTO canastas (id, nombre) VALUES (%s, 'Concurrencia')", (canasta_id,))
+    try:
+        a = psycopg.connect(url, row_factory=dict_row)
+        b = psycopg.connect(url, row_factory=dict_row)
+        errores = []
+
+        def segunda():
+            try:
+                canastas.agregar_item(b, canasta_id, grupo_id, 3)
+                b.commit()
+            except Exception as error:  # noqa: BLE001 - se reporta en la aserción
+                errores.append(error)
+                b.rollback()
+
+        canastas.agregar_item(a, canasta_id, grupo_id, 2)  # sin commit: tiene el bloqueo
+        hilo = threading.Thread(target=segunda)
+        hilo.start()
+        hilo.join(timeout=1)
+        assert hilo.is_alive(), "la segunda alta debía esperar a la primera"
+        a.commit()
+        hilo.join(timeout=10)
+        assert not errores
+        with psycopg.connect(url, row_factory=dict_row) as ver:
+            filas = ver.execute(
+                "SELECT cantidad FROM canasta_items WHERE canasta_id = %s", (canasta_id,)
+            ).fetchall()
+        assert [f["cantidad"] for f in filas] == [5]
+    finally:
+        a.close()
+        b.close()
+        with psycopg.connect(url, autocommit=True) as limpiar:
+            limpiar.execute("DELETE FROM canastas WHERE id = %s", (canasta_id,))
+            limpiar.execute("DELETE FROM grupos WHERE id = %s", (grupo_id,))

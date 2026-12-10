@@ -102,6 +102,9 @@ def agregar_item(conn: Connection, canasta_id: UUID, grupo_id: int, cantidad: in
     obtener(conn, canasta_id)
     _validar_grupos(conn, [grupo_id])
     with conn.transaction():
+        # Bloquea la canasta: dos altas simultáneas se atienden una tras otra, así la segunda
+        # suma en vez de chocar con UNIQUE (canasta_id, grupo_id) y el tope de 50 se respeta.
+        conn.execute("SELECT 1 FROM canastas WHERE id = %s FOR UPDATE", (canasta_id,))
         actual = conn.execute(
             "SELECT id, cantidad FROM canasta_items WHERE canasta_id = %s AND grupo_id = %s FOR UPDATE",
             (canasta_id, grupo_id),

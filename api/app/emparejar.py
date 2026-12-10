@@ -12,6 +12,7 @@ Solo procesa productos sin grupo: correrlo dos veces no cambia nada ni repite ll
 
 import logging
 import re
+import time
 import unicodedata
 from dataclasses import dataclass
 from decimal import Decimal
@@ -31,6 +32,7 @@ LOTE_LLM = 10
 CANDIDATOS_SQL = 20
 TOLERANCIA_MEDIDA = Decimal("0.03")
 LOTE_EMBEDDINGS = 64
+PAUSA_REINTENTO = 10  # segundos antes de reintentar un lote rechazado (p. ej. 429)
 
 
 @dataclass
@@ -198,6 +200,23 @@ def _candidatos(conn: Connection, producto: dict) -> list[dict]:
     return filas
 
 
+def _decidir(juez: Juez, entradas: list[dict], modelo: str, resumen: Resumen):
+    """Pide la decisión del lote. Si el proveedor la rechaza (límite de uso, caída breve),
+    espera PAUSA_REINTENTO y prueba una vez más; si vuelve a fallar, el lote queda sin decidir
+    y se reintenta en la próxima corrida."""
+    for intento in (1, 2):
+        try:
+            resumen.llamadas_llm += 1
+            return juez.emparejar(entradas, modelo)
+        except IANoDisponible as error:
+            if intento == 1:
+                log.warning("Lote rechazado, reintento en %s s: %s", PAUSA_REINTENTO, error)
+                time.sleep(PAUSA_REINTENTO)
+            else:
+                log.warning("Lote sin decidir (se reintenta en la próxima corrida): %s", error)
+    return None
+
+
 def emparejar_por_similitud(
     conn: Connection, productos: list[dict], juez: Juez | None, modelo: str, resumen: Resumen
 ) -> Uso:
@@ -234,15 +253,12 @@ def emparejar_por_similitud(
                 for p in lote
                 if p["id"] in con_candidatos
             ]
-            try:
-                decisiones, uso_lote = juez.emparejar(entradas, modelo)
-                resumen.llamadas_llm += 1
-                uso = uso + uso_lote
-            except IANoDisponible as error:
-                resumen.llamadas_llm += 1
+            respuesta = _decidir(juez, entradas, modelo, resumen)
+            if respuesta is None:
                 resumen.sin_decidir += len(con_candidatos)
-                log.warning("Lote sin decidir (se reintenta en la próxima corrida): %s", error)
                 continue
+            decisiones, uso_lote = respuesta
+            uso = uso + uso_lote
             por_producto = {}
             for decision in decisiones.items:
                 por_producto.setdefault(decision.producto_id, decision)
