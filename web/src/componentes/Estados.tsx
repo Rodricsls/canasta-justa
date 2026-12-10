@@ -10,6 +10,19 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   );
 }
 
+/** Silueta del resultado mientras se cotiza (~3 s): la pantalla no salta al llegar los datos. */
+export function EsqueletoResultado() {
+  return (
+    <div className="esqueleto" aria-hidden="true">
+      <div className="esqueleto-bloque esqueleto-hero" />
+      <div className="esqueleto-fila">
+        <div className="esqueleto-bloque" />
+        <div className="esqueleto-bloque" />
+      </div>
+    </div>
+  );
+}
+
 export function Vacio({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
     <div className="estado estado-vacio">

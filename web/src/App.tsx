@@ -35,6 +35,7 @@ function Plantilla() {
   }, [pathname]);
   return (
     <>
+      <div className="fondo" aria-hidden="true" />
       <a href="#contenido" className="saltar">Ir al contenido</a>
       <header className="barra">
         <div className="contenedor barra-interior">

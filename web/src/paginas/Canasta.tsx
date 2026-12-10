@@ -43,6 +43,13 @@ function DetalleCanasta({ canasta, setCanasta, recordada }: { canasta: TCanasta;
   useEffect(() => {
     setNombre(canasta.nombre);
   }, [canasta.nombre]);
+  // Aviso breve al llegar desde "Guardar como canasta"; se oculta solo.
+  const [toast, setToast] = useState(recienCreada);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(false), 3500);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const enlace = `${window.location.origin}/canasta/${canasta.id}`;
   // La cotización y el historial se vuelven a pedir cuando cambian productos o cadenas.
@@ -126,6 +133,12 @@ function DetalleCanasta({ canasta, setCanasta, recordada }: { canasta: TCanasta;
   return (
     <div className="pila-grande">
       <Link to="/canastas" className="volver">← Mis canastas</Link>
+      {toast && (
+        <div className="toast" role="status">
+          <span className="toast-icono" aria-hidden="true">✓</span>
+          Canasta guardada. Copia su enlace para abrirla en otro dispositivo.
+        </div>
+      )}
 
       <header className="tarjeta pila">
         <form

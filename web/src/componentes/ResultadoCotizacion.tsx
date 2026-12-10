@@ -31,9 +31,12 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
             {nombre(c.tienda_unica.cadena_id)} <span className="monto-grande">{q(c.tienda_unica.total_comparable)}</span>
           </h2>
           {c.tienda_unica.ahorro_vs_mas_cara > 0 ? (
-            <p>
-              Ahorras <strong>{q(c.tienda_unica.ahorro_vs_mas_cara)}</strong>
-              {c.tienda_unica.ahorro_pct != null && <> ({pct(c.tienda_unica.ahorro_pct)})</>} frente a la cadena más cara.
+            <p className="ahorro">
+              <span className="ahorro-pill">
+                Ahorras <strong>{q(c.tienda_unica.ahorro_vs_mas_cara)}</strong>
+                {c.tienda_unica.ahorro_pct != null && <> ({pct(c.tienda_unica.ahorro_pct)})</>}
+              </span>
+              frente a la cadena más cara.
             </p>
           ) : c.por_cadena.length === 1 ? (
             <p>Estás cotizando en una sola cadena.</p>
