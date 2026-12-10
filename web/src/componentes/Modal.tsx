@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { Vidrio } from "./Vidrio";
 
 /** Diálogo nativo (<dialog>): accesible, cierra con Esc y al hacer clic fuera. */
 export function Modal({ abierto, titulo, alCerrar, children }: { abierto: boolean; titulo: string; alCerrar: () => void; children: ReactNode }) {
@@ -18,7 +19,7 @@ export function Modal({ abierto, titulo, alCerrar, children }: { abierto: boolea
       onClick={(e) => e.target === ref.current && alCerrar()}
     >
       {abierto && (
-        <div className="modal-cuerpo">
+        <Vidrio elevated radius={20} bezel={24} refraction={120} frost={0.55} contentClassName="modal-cuerpo">
           <header className="modal-cabecera">
             <h2>{titulo}</h2>
             <button type="button" className="boton-icono" onClick={alCerrar} aria-label="Cerrar">
@@ -26,7 +27,7 @@ export function Modal({ abierto, titulo, alCerrar, children }: { abierto: boolea
             </button>
           </header>
           {children}
-        </div>
+        </Vidrio>
       )}
     </dialog>
   );

@@ -9,5 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/pruebas/setup.ts"],
+    // El vidrio importa su propia hoja de estilos: se procesa con Vite en lugar de cargarlo con Node.
+    server: { deps: { inline: ["@liqui-design/glass"] } },
   },
 });

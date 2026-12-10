@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { api, config } from "./api";
+import { Vidrio } from "./componentes/Vidrio";
 import { useCanastasGuardadas } from "./lib/hooks";
 import { Canasta } from "./paginas/Canasta";
 import { Inicio } from "./paginas/Inicio";
@@ -35,10 +36,9 @@ function Plantilla() {
   }, [pathname]);
   return (
     <>
-      <div className="fondo" aria-hidden="true" />
       <a href="#contenido" className="saltar">Ir al contenido</a>
       <header className="barra">
-        <div className="contenedor barra-interior">
+        <Vidrio className="contenedor barra-vidrio" contentClassName="barra-interior" radius={20} bezel={18} refraction={110} elevated>
           <Link to="/" className="marca">
             <img src="/favicon.svg" alt="" width={28} height={28} />
             Canasta Justa
@@ -52,7 +52,7 @@ function Plantilla() {
               )}
             </NavLink>
           </nav>
-        </div>
+        </Vidrio>
       </header>
       {config.modo === "ejemplos" && (
         <div className="banda-ejemplos" role="note">
