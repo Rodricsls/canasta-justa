@@ -5,6 +5,7 @@ import { MAX_CANASTAS, recordarCanasta } from "../lib/canastasGuardadas";
 import { useCanastasGuardadas } from "../lib/hooks";
 import { MensajeError } from "./Estados";
 import { Modal } from "./Modal";
+import { BotonVidrio } from "./Vidrio";
 
 /** "Guardar como canasta" desde una cotización: crea la canasta con los productos resueltos. */
 export function GuardarCanasta({ items, excluir = [] }: { items: ItemEntrada[]; excluir?: string[] }) {
@@ -33,9 +34,9 @@ export function GuardarCanasta({ items, excluir = [] }: { items: ItemEntrada[]; 
 
   return (
     <>
-      <button type="button" className="boton" disabled={items.length === 0} onClick={() => setAbierto(true)}>
+      <BotonVidrio type="button" disabled={items.length === 0} onClick={() => setAbierto(true)}>
         Guardar como canasta
-      </button>
+      </BotonVidrio>
       <Modal abierto={abierto} titulo="Guardar como canasta" alCerrar={() => setAbierto(false)}>
         {lleno ? (
           <p>

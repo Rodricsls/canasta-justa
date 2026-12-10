@@ -4,6 +4,7 @@ import { api, type Aviso, type Canasta as TCanasta } from "../api";
 import { Cargando, MensajeError, Vacio } from "../componentes/Estados";
 import { GraficaLineas } from "../componentes/GraficaLineas";
 import { Modal } from "../componentes/Modal";
+import { Vidrio } from "../componentes/Vidrio";
 import { ResultadoCotizacion } from "../componentes/ResultadoCotizacion";
 import { estaRecordada, hayEspacio, MAX_CANASTAS, olvidarCanasta, recordarCanasta } from "../lib/canastasGuardadas";
 import { fecha, q } from "../lib/formato";
@@ -134,10 +135,10 @@ function DetalleCanasta({ canasta, setCanasta, recordada }: { canasta: TCanasta;
     <div className="pila-grande">
       <Link to="/canastas" className="volver">← Mis canastas</Link>
       {toast && (
-        <div className="toast" role="status">
+        <Vidrio className="toast" contentClassName="toast-contenido" role="status" elevated radius={16} bezel={16} refraction={90}>
           <span className="toast-icono" aria-hidden="true">✓</span>
           Canasta guardada. Copia su enlace para abrirla en otro dispositivo.
-        </div>
+        </Vidrio>
       )}
 
       <header className="tarjeta pila">
