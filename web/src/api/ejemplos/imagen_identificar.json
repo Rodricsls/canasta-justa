@@ -1,0 +1,75 @@
+{
+  "descripcion": "Botella de aceite de girasol, marca Dorado, 750 ml",
+  "candidatos": [
+    {
+      "grupo_id": 310,
+      "nombre": "Aceite de girasol Dorado 750 ml",
+      "marca": "Dorado",
+      "categoria": "abarrotes",
+      "presentacion": "750 ml",
+      "imagen_url": null,
+      "precios": [
+        {
+          "cadena_id": "walmart",
+          "producto_id": 13,
+          "nombre_en_cadena": "Aceite Girasol Dorado 750ml",
+          "precio": 22.9,
+          "precio_regular": null,
+          "precio_unitario": 30.53,
+          "unidad_referencia": "litro",
+          "disponible": true,
+          "url": null,
+          "fecha": "2026-12-10"
+        },
+        {
+          "cadena_id": "latorre",
+          "producto_id": 23,
+          "nombre_en_cadena": "Aceite Dorado girasol 750 ml",
+          "precio": 21.5,
+          "precio_regular": null,
+          "precio_unitario": 28.67,
+          "unidad_referencia": "litro",
+          "disponible": true,
+          "url": null,
+          "fecha": "2026-12-10"
+        }
+      ],
+      "confianza": 0.91
+    },
+    {
+      "grupo_id": 311,
+      "nombre": "Aceite de palma Real 750 ml",
+      "marca": "Real",
+      "categoria": "abarrotes",
+      "presentacion": "750 ml",
+      "imagen_url": null,
+      "precios": [
+        {
+          "cadena_id": "walmart",
+          "producto_id": 14,
+          "nombre_en_cadena": "Aceite Palma Real 750 ml",
+          "precio": 18.75,
+          "precio_regular": null,
+          "precio_unitario": 25.0,
+          "unidad_referencia": "litro",
+          "disponible": true,
+          "url": null,
+          "fecha": "2026-12-10"
+        },
+        {
+          "cadena_id": "latorre",
+          "producto_id": 24,
+          "nombre_en_cadena": "Aceite Real palma 750ml",
+          "precio": 19.4,
+          "precio_regular": null,
+          "precio_unitario": 25.87,
+          "unidad_referencia": "litro",
+          "disponible": true,
+          "url": null,
+          "fecha": "2026-12-10"
+        }
+      ],
+      "confianza": 0.34
+    }
+  ]
+}

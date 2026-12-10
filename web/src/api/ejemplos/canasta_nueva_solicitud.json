@@ -1,0 +1,10 @@
+{
+  "nombre": "Compra de la semana",
+  "items": [
+    {
+      "grupo_id": 101,
+      "cantidad": 2
+    }
+  ],
+  "excluir_cadenas": []
+}

@@ -1,5 +1,5 @@
 .env
-**/__pycache__
-**/.pytest_cache
+.env.*
 node_modules
-tests
+dist
+*.log
