@@ -31,7 +31,6 @@ export function useCarga<T>(pedir: () => Promise<T>, deps: unknown[]): Carga<T> 
     return () => {
       vigente = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, vuelta]);
 
   const recargar = useCallback(() => setVuelta((v) => v + 1), []);
