@@ -5,7 +5,7 @@ export interface Serie {
   puntos: { x: string; y: number }[];
 }
 
-const COLORES = ["#0f766e", "#c2410c", "#4338ca", "#a21caf"];
+const COLORES = ["#9693ff", "#ff6d18", "#ececf4", "#5d5ab8"]; // paleta de HunterPrice, legible en modo oscuro
 
 /** Gráfica de líneas en SVG sin dependencias (historial de precios o de totales). */
 export function GraficaLineas({ series, titulo }: { series: Serie[]; titulo: string }) {

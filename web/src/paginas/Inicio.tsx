@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, type Cotizacion, type GrupoResumen, type ItemCotizado, type ResultadoImagen } from "../api";
-import { Cargando, MensajeError, Vacio } from "../componentes/Estados";
+import { Cargando, EsqueletoResultado, MensajeError, Vacio } from "../componentes/Estados";
 import { GuardarCanasta } from "../componentes/GuardarCanasta";
 import { ResultadoCotizacion } from "../componentes/ResultadoCotizacion";
 import { TarjetaProducto } from "../componentes/TarjetaProducto";
@@ -20,7 +20,9 @@ export function Inicio() {
   return (
     <div className="pila-grande">
       <section className="portada">
-        <h1>¿Dónde te sale más barata la compra?</h1>
+        <h1>
+          ¿Dónde te sale <span className="resaltado">más barata</span> la compra?
+        </h1>
         <p>Escribe tu lista como la dirías y comparamos el total en cada supermercado, por precio unitario.</p>
       </section>
       <div className="pestanas" role="tablist" aria-label="Cómo quieres buscar">
@@ -59,6 +61,13 @@ function CotizarLista() {
   const [cargando, setCargando] = useState(false);
   const [eligiendo, setEligiendo] = useState(false);
   const [error, setError] = useState<unknown>();
+  // Al cotizar, el resultado queda debajo del formulario: se desplaza la vista hasta él.
+  const zonaResultado = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!cargando && !cot) return;
+    const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    zonaResultado.current?.scrollIntoView?.({ behavior: suave ? "smooth" : "auto", block: "start" });
+  }, [cargando, cot]);
 
   const cotizar = async () => {
     const texto = lista.trim();
@@ -124,6 +133,7 @@ function CotizarLista() {
         />
         <div className="fila fila-separada">
           <div className="chips">
+            <span className="texto-suave chico">Prueba con:</span>
             {EJEMPLOS.map((ej) => (
               <button key={ej} type="button" className="chip" onClick={() => setLista(ej)}>
                 {ej.split(",")[0]}…
@@ -134,11 +144,17 @@ function CotizarLista() {
             {lista.length}/{MAX_LISTA}
           </span>
         </div>
-        <button type="submit" className="boton boton-grande" disabled={cargando}>
+        <button type="submit" className="boton boton-grande boton-cta" disabled={cargando}>
           {cargando ? "Cotizando…" : "Comparar precios"}
         </button>
       </form>
-      {cargando && <Cargando texto="Leyendo tu lista y comparando precios…" />}
+      <div ref={zonaResultado} className="pila-grande zona-resultado">
+      {cargando && (
+        <>
+          <Cargando texto="Leyendo tu lista y comparando precios…" />
+          <EsqueletoResultado />
+        </>
+      )}
       {error !== undefined && <MensajeError error={error} reintentar={cot ? undefined : () => void cotizar()} />}
       {cot && (
         <ResultadoCotizacion
@@ -148,6 +164,7 @@ function CotizarLista() {
           acciones={<GuardarCanasta items={itemsParaGuardar} />}
         />
       )}
+      </div>
     </div>
   );
 }
