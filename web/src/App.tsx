@@ -23,7 +23,6 @@ function useAvisosNoLeidos(): number {
     return () => {
       vigente = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, pathname]);
   return total;
 }

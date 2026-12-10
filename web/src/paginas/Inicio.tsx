@@ -260,7 +260,7 @@ function IdentificarFoto() {
       <div className="tarjeta pila">
         <p>¿No sabes cómo se llama? Toma una foto del producto y lo buscamos por ti.</p>
         <label className="subir">
-          <input type="file" accept="image/jpeg,image/png" capture="environment" onChange={(e) => void enviar(e.target.files?.[0])} />
+          <input type="file" accept="image/jpeg,image/png" onChange={(e) => void enviar(e.target.files?.[0])} />
           <span className="boton">Elegir o tomar foto</span>
           <span className="texto-suave chico">JPEG o PNG, máximo 5 MB</span>
         </label>
