@@ -1,0 +1,12 @@
+[
+  {
+    "id": "walmart",
+    "nombre": "Walmart",
+    "grupo_empresarial": "Walmart de México y Centroamérica"
+  },
+  {
+    "id": "latorre",
+    "nombre": "La Torre",
+    "grupo_empresarial": "Unisuper"
+  }
+]

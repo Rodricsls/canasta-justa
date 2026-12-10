@@ -1,0 +1,8 @@
+{
+  "estado": "ok",
+  "dependencias": {
+    "base_datos": true,
+    "llm": true,
+    "mlflow": true
+  }
+}

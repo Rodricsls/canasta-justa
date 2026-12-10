@@ -1,0 +1,230 @@
+{
+  "fecha_precios": "2026-12-10",
+  "modelo": "google/gemini-2.5-flash-lite",
+  "items": [
+    {
+      "indice": 0,
+      "texto": "2 litros de leche La Vaquita",
+      "estado": "resuelto",
+      "cantidad": 2,
+      "grupo_id": 101,
+      "nombre": "Leche entera La Vaquita 1 L",
+      "equivalente": false,
+      "presentacion_por_confirmar": "2 × 1 L",
+      "opciones": [],
+      "por_cadena": [
+        {
+          "cadena_id": "walmart",
+          "disponible": true,
+          "producto_id": 11,
+          "nombre_en_cadena": "Leche Entera La Vaquita 1000 ml",
+          "precio": 13.5,
+          "subtotal": 27.0
+        },
+        {
+          "cadena_id": "latorre",
+          "disponible": true,
+          "producto_id": 21,
+          "nombre_en_cadena": "La Vaquita leche entera 1L",
+          "precio": 12.95,
+          "subtotal": 25.9
+        }
+      ]
+    },
+    {
+      "indice": 1,
+      "texto": "arroz de libra",
+      "estado": "resuelto",
+      "cantidad": 1,
+      "grupo_id": 205,
+      "nombre": "Arroz 1 lb (el más barato en cada cadena)",
+      "equivalente": true,
+      "presentacion_por_confirmar": null,
+      "opciones": [],
+      "por_cadena": [
+        {
+          "cadena_id": "walmart",
+          "disponible": true,
+          "producto_id": 12,
+          "nombre_en_cadena": "Arroz Campo Verde 454 g",
+          "precio": 6.25,
+          "subtotal": 6.25
+        },
+        {
+          "cadena_id": "latorre",
+          "disponible": true,
+          "producto_id": 26,
+          "nombre_en_cadena": "Arroz Don Juan 1 lb",
+          "precio": 6.1,
+          "subtotal": 6.1
+        }
+      ]
+    },
+    {
+      "indice": 2,
+      "texto": "papel higiénico",
+      "estado": "resuelto",
+      "cantidad": 1,
+      "grupo_id": 412,
+      "nombre": "Papel higiénico Suave 4 rollos",
+      "equivalente": false,
+      "presentacion_por_confirmar": null,
+      "opciones": [],
+      "por_cadena": [
+        {
+          "cadena_id": "walmart",
+          "disponible": true,
+          "producto_id": 15,
+          "nombre_en_cadena": "Papel Higiénico Suave 4 rollos",
+          "precio": 17.9,
+          "subtotal": 17.9
+        },
+        {
+          "cadena_id": "latorre",
+          "disponible": false,
+          "producto_id": null,
+          "nombre_en_cadena": null,
+          "precio": null,
+          "subtotal": null
+        }
+      ]
+    },
+    {
+      "indice": 3,
+      "texto": "aceite",
+      "estado": "ambiguo",
+      "cantidad": 1,
+      "grupo_id": null,
+      "nombre": null,
+      "equivalente": false,
+      "presentacion_por_confirmar": null,
+      "opciones": [
+        {
+          "grupo_id": 310,
+          "nombre": "Aceite de girasol Dorado 750 ml",
+          "marca": "Dorado",
+          "categoria": "abarrotes",
+          "presentacion": "750 ml",
+          "imagen_url": null,
+          "precios": [
+            {
+              "cadena_id": "walmart",
+              "producto_id": 13,
+              "nombre_en_cadena": "Aceite Girasol Dorado 750ml",
+              "precio": 22.9,
+              "precio_regular": null,
+              "precio_unitario": 30.53,
+              "unidad_referencia": "litro",
+              "disponible": true,
+              "url": null,
+              "fecha": "2026-12-10"
+            },
+            {
+              "cadena_id": "latorre",
+              "producto_id": 23,
+              "nombre_en_cadena": "Aceite Dorado girasol 750 ml",
+              "precio": 21.5,
+              "precio_regular": null,
+              "precio_unitario": 28.67,
+              "unidad_referencia": "litro",
+              "disponible": true,
+              "url": null,
+              "fecha": "2026-12-10"
+            }
+          ]
+        },
+        {
+          "grupo_id": 311,
+          "nombre": "Aceite de palma Real 750 ml",
+          "marca": "Real",
+          "categoria": "abarrotes",
+          "presentacion": "750 ml",
+          "imagen_url": null,
+          "precios": [
+            {
+              "cadena_id": "walmart",
+              "producto_id": 14,
+              "nombre_en_cadena": "Aceite Palma Real 750 ml",
+              "precio": 18.75,
+              "precio_regular": null,
+              "precio_unitario": 25.0,
+              "unidad_referencia": "litro",
+              "disponible": true,
+              "url": null,
+              "fecha": "2026-12-10"
+            },
+            {
+              "cadena_id": "latorre",
+              "producto_id": 24,
+              "nombre_en_cadena": "Aceite Real palma 750ml",
+              "precio": 19.4,
+              "precio_regular": null,
+              "precio_unitario": 25.87,
+              "unidad_referencia": "litro",
+              "disponible": true,
+              "url": null,
+              "fecha": "2026-12-10"
+            }
+          ]
+        }
+      ],
+      "por_cadena": []
+    },
+    {
+      "indice": 4,
+      "texto": "velas aromáticas",
+      "estado": "no_encontrado",
+      "cantidad": 1,
+      "grupo_id": null,
+      "nombre": null,
+      "equivalente": false,
+      "presentacion_por_confirmar": null,
+      "opciones": [],
+      "por_cadena": []
+    }
+  ],
+  "por_cadena": [
+    {
+      "cadena_id": "walmart",
+      "total_comparable": 33.25,
+      "total_disponible": 51.15,
+      "faltantes": []
+    },
+    {
+      "cadena_id": "latorre",
+      "total_comparable": 32.0,
+      "total_disponible": 32.0,
+      "faltantes": [
+        2
+      ]
+    }
+  ],
+  "tienda_unica": {
+    "cadena_id": "latorre",
+    "total_comparable": 32.0,
+    "ahorro_vs_mas_cara": 1.25,
+    "ahorro_pct": 3.76
+  },
+  "combinacion": {
+    "total": 32.0,
+    "ahorro_adicional": 0.0,
+    "asignacion": [
+      {
+        "indice": 0,
+        "cadena_id": "latorre"
+      },
+      {
+        "indice": 1,
+        "cadena_id": "latorre"
+      }
+    ]
+  },
+  "pendientes": {
+    "ambiguos": [
+      3
+    ],
+    "no_encontrados": [
+      4
+    ]
+  }
+}
