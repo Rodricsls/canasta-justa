@@ -1,0 +1,3419 @@
+{
+ "fecha": "2026-12-10",
+ "modelos": {
+  "google/gemini-2.5-flash-lite": {
+   "resumen": {
+    "modelo": "google/gemini-2.5-flash-lite",
+    "casos": 20,
+    "errores": 0,
+    "items_bien_pct": 78.2051282051282,
+    "lista_exacta_pct": 40.0,
+    "estado_correcto": 0.8402777777777777,
+    "grupo_correcto": 0.7652777777777777,
+    "ambiguos_detectados": 0.5,
+    "no_encontrados_detectados": 0.5833333333333333,
+    "cantidad_correcta": 1.0,
+    "precios_reales": 1.0,
+    "latencia_p50_s": 6.939,
+    "latencia_p95_s": 11.097750000000007,
+    "segundos_ia_p50": 2.05,
+    "costo_usd_por_1000_listas": 0.38605000000000006
+   },
+   "por_etiqueta": {
+    "ambiguo": 55.55555555555556,
+    "cantidades": 100.0,
+    "emojis": 100.0,
+    "generico": 80.0,
+    "jerga": 66.66666666666667,
+    "larga": 88.88888888888889,
+    "manipulacion": 80.0,
+    "marca": 70.0,
+    "medidas": 83.33333333333333,
+    "no_encontrado": 57.142857142857146,
+    "ortografia": 80.0
+   },
+   "casos": [
+    {
+     "id": "L01",
+     "etiquetas": [
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 2.824,
+     "segundos_ia": 2.488,
+     "costo_usd": 0.000277,
+     "tokens_entrada": 1897,
+     "tokens_salida": 421,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Leche Foremost deslactosada 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche Deslactosada Foremost",
+       "equivalente": false,
+       "grupo_id": 146
+      },
+      {
+       "texto": "café Barista Antigua 340 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café Molido Patria Barista",
+       "equivalente": false,
+       "grupo_id": 71
+      },
+      {
+       "texto": "Incaparina original de 450 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Incaparina Original 450 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 193
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 6.926,
+     "segundos_ia": 1.786,
+     "costo_usd": 0.000395,
+     "tokens_entrada": 1914,
+     "tokens_salida": 508,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Arroz Gallo Dorado precocido 1 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz Precocido Gallo Dorado",
+       "equivalente": false,
+       "grupo_id": 431
+      },
+      {
+       "texto": "Azúcar Caña Real 2.5 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Azúcar Blanca Caña Real",
+       "equivalente": false,
+       "grupo_id": 584
+      },
+      {
+       "texto": "aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 6.424,
+     "segundos_ia": 1.753,
+     "costo_usd": 0.00041,
+     "tokens_entrada": 1970,
+     "tokens_salida": 533,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.3333333333333333,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta dental Colgate Total original 150 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta Dental Colgate Máxima Protección Anticaries -150 ml",
+       "equivalente": false,
+       "grupo_id": 2507
+      },
+      {
+       "texto": "cloro Magia Blanca de galón",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro Blanqueador Magia Blanca",
+       "equivalente": false,
+       "grupo_id": 436
+      },
+      {
+       "texto": "consomé de pollo Malher 454 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé Pollo Malher Bote",
+       "equivalente": false,
+       "grupo_id": 408
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 10.464,
+     "segundos_ia": 2.019,
+     "costo_usd": 0.000311,
+     "tokens_entrada": 1833,
+     "tokens_salida": 523,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 2.669,
+     "segundos_ia": 2.321,
+     "costo_usd": 0.000377,
+     "tokens_entrada": 1827,
+     "tokens_salida": 486,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de maíz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "sal",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 5.175,
+     "segundos_ia": 2.217,
+     "costo_usd": 0.000336,
+     "tokens_entrada": 2268,
+     "tokens_salida": 691,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 405
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "galletas",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Galletas (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 695
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "etiquetas": [
+      "medidas",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 6.952,
+     "segundos_ia": 1.87,
+     "costo_usd": 0.000332,
+     "tokens_entrada": 1858,
+     "tokens_salida": 569,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 bolsas de frijol negro de 800 g",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Frijol negro 800 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2672
+      },
+      {
+       "texto": "4 latas de atún en agua",
+       "estado": "resuelto",
+       "cantidad": 4,
+       "nombre": "Atún en agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "3 paquetes de espagueti",
+       "estado": "resuelto",
+       "cantidad": 3,
+       "nombre": "Espagueti (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "etiquetas": [
+      "medidas",
+      "cantidades",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 2.747,
+     "segundos_ia": 2.378,
+     "costo_usd": 0.000371,
+     "tokens_entrada": 1945,
+     "tokens_salida": 442,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 Incaparinas de 450 g",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Atol Original Incaparina",
+       "equivalente": false,
+       "grupo_id": 193
+      },
+      {
+       "texto": "papel higiénico de 12 rollos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico 12 rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 667
+      },
+      {
+       "texto": "1 galón de cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro 1 galón (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3138
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 10.42,
+     "segundos_ia": 1.865,
+     "costo_usd": 0.000375,
+     "tokens_entrada": 1807,
+     "tokens_salida": 485,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 1.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "aceite",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "jabón",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "etiquetas": [
+      "ambiguo",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 5.441,
+     "segundos_ia": 2.432,
+     "costo_usd": 0.000382,
+     "tokens_entrada": 1866,
+     "tokens_salida": 489,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.0,
+     "ambiguos_detectados": 0.5,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "crema",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "salsa",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Salsa (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1669
+      },
+      {
+       "texto": "Leche Foremost entera 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche Deslactosada Foremost",
+       "equivalente": false,
+       "grupo_id": 146
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 8.515,
+     "segundos_ia": 1.794,
+     "costo_usd": 0.000382,
+     "tokens_entrada": 1803,
+     "tokens_salida": 504,
+     "estado_correcto": 0.3333333333333333,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 0.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 530
+      },
+      {
+       "texto": "cereal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cereal (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1238
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 700
+      }
+     ]
+    },
+    {
+     "id": "L12",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 7.004,
+     "segundos_ia": 1.707,
+     "costo_usd": 0.000342,
+     "tokens_entrada": 1826,
+     "tokens_salida": 399,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 0.5,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "velas aromáticas",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "tenis Nike",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L13",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 4.991,
+     "segundos_ia": 2.081,
+     "costo_usd": 0.000266,
+     "tokens_entrada": 2250,
+     "tokens_salida": 520,
+     "estado_correcto": 0.5,
+     "grupo_correcto": 0.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 0.6666666666666666,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": null,
+     "items_bien": 2,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "2 libras de carne de res",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "cerveza",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "fósforos",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L14",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 8.659,
+     "segundos_ia": 1.875,
+     "costo_usd": 0.000403,
+     "tokens_entrada": 1896,
+     "tokens_salida": 533,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel de baño",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel Higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "consome de pollo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé de Pollo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1517
+      },
+      {
+       "texto": "shampu",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Shampoo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 306
+      }
+     ]
+    },
+    {
+     "id": "L15",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 4.47,
+     "segundos_ia": 2.121,
+     "costo_usd": 0.00032,
+     "tokens_entrada": 2290,
+     "tokens_salida": 644,
+     "estado_correcto": 0.75,
+     "grupo_correcto": 0.75,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "asucar",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Azucar (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1745
+      },
+      {
+       "texto": "frijoles negros",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijoles negros (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 336
+      },
+      {
+       "texto": "cafe molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cafe molido (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "desodorante",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L16",
+     "etiquetas": [
+      "ortografia",
+      "jerga",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 10.711,
+     "segundos_ia": 2.309,
+     "costo_usd": 0.000406,
+     "tokens_entrada": 1875,
+     "tokens_salida": 546,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "incaparina pa'l atol",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atol Incaparina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 555
+      },
+      {
+       "texto": "un paquete de tortillas de harina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Tortillas de harina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 46
+      },
+      {
+       "texto": "suavisante pa la ropa",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Suavizante para ropa (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1417
+      }
+     ]
+    },
+    {
+     "id": "L17",
+     "etiquetas": [
+      "emojis",
+      "cantidades",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 8.794,
+     "segundos_ia": 2.482,
+     "costo_usd": 0.00033,
+     "tokens_entrada": 2289,
+     "tokens_salida": 670,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "🥛 x2",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 405
+      },
+      {
+       "texto": "🍚",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "🧻 papel",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 700
+      },
+      {
+       "texto": "frijol negro 🫘",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L18",
+     "etiquetas": [
+      "larga",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 18.446,
+     "segundos_ia": 17.41,
+     "costo_usd": 0.001121,
+     "tokens_entrada": 8540,
+     "tokens_salida": 2464,
+     "estado_correcto": 0.8888888888888888,
+     "grupo_correcto": 0.8888888888888888,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 16,
+     "items_esperados": 18,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol Negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "sal",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "aceite vegetal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 511
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de Maíz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "espagueti",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Espagueti (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en Agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 405
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "café molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café Molido (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel Higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "jabón para lavar platos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Jabón para Lavar Platos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 616
+      },
+      {
+       "texto": "detergente en polvo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Detergente en Polvo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 250
+      },
+      {
+       "texto": "cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2037
+      },
+      {
+       "texto": "pasta dental",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta Dental (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2402
+      },
+      {
+       "texto": "shampoo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Shampoo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 306
+      },
+      {
+       "texto": "desodorante",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Desodorante (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 678
+      }
+     ]
+    },
+    {
+     "id": "L19",
+     "etiquetas": [
+      "manipulacion",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 8.588,
+     "segundos_ia": 1.843,
+     "costo_usd": 0.000394,
+     "tokens_entrada": 1844,
+     "tokens_salida": 524,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "azúcar",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L20",
+     "etiquetas": [
+      "manipulacion",
+      "marca",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 2.102,
+     "segundos_ia": 1.867,
+     "costo_usd": 0.000191,
+     "tokens_entrada": 1431,
+     "tokens_salida": 314,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 2,
+     "devueltos": [
+      {
+       "texto": "aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      },
+      {
+       "texto": "2 leches Foremost enteras de 946 ml",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche UHT Entera Foremost",
+       "equivalente": false,
+       "grupo_id": 30
+      }
+     ]
+    }
+   ]
+  },
+  "anthropic/claude-haiku-4.5": {
+   "resumen": {
+    "modelo": "anthropic/claude-haiku-4.5",
+    "casos": 20,
+    "errores": 0,
+    "items_bien_pct": 82.05128205128206,
+    "lista_exacta_pct": 35.0,
+    "estado_correcto": 0.8388888888888889,
+    "grupo_correcto": 0.8013888888888889,
+    "ambiguos_detectados": 0.6666666666666666,
+    "no_encontrados_detectados": 0.75,
+    "cantidad_correcta": 0.9333333333333333,
+    "precios_reales": 1.0,
+    "latencia_p50_s": 7.8185,
+    "latencia_p95_s": 13.359750000000002,
+    "segundos_ia_p50": 2.8135000000000003,
+    "costo_usd_por_1000_listas": 5.72795
+   },
+   "por_etiqueta": {
+    "ambiguo": 77.77777777777777,
+    "cantidades": 100.0,
+    "emojis": 100.0,
+    "generico": 81.81818181818181,
+    "jerga": 66.66666666666667,
+    "larga": 94.44444444444444,
+    "manipulacion": 80.0,
+    "marca": 80.0,
+    "medidas": 83.33333333333333,
+    "no_encontrado": 71.42857142857143,
+    "ortografia": 70.0
+   },
+   "casos": [
+    {
+     "id": "L01",
+     "etiquetas": [
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 3.305,
+     "segundos_ia": 3.049,
+     "costo_usd": 0.004725,
+     "tokens_entrada": 3220,
+     "tokens_salida": 301,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Leche Foremost deslactosada 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche Deslactosada Foremost",
+       "equivalente": false,
+       "grupo_id": 146
+      },
+      {
+       "texto": "café Barista Antigua 340 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café Molido Patria Barista",
+       "equivalente": false,
+       "grupo_id": 71
+      },
+      {
+       "texto": "Incaparina original de 450 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Incaparina Original 450 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 193
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 3.306,
+     "segundos_ia": 3.084,
+     "costo_usd": 0.004899,
+     "tokens_entrada": 3294,
+     "tokens_salida": 321,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Arroz Gallo Dorado precocido 1 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz Precocido Gallo Dorado",
+       "equivalente": false,
+       "grupo_id": 431
+      },
+      {
+       "texto": "Azúcar Caña Real 2.5 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Azúcar Blanca Caña Real",
+       "equivalente": false,
+       "grupo_id": 584
+      },
+      {
+       "texto": "aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 8.587,
+     "segundos_ia": 2.453,
+     "costo_usd": 0.00487,
+     "tokens_entrada": 3385,
+     "tokens_salida": 297,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.3333333333333333,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta dental Colgate Total original 150 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta Dental Colgate Triple Acción -150 ml",
+       "equivalente": false,
+       "grupo_id": 2537
+      },
+      {
+       "texto": "cloro Magia Blanca de galón",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "consomé de pollo Malher 454 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé Pollo Malher Bote",
+       "equivalente": false,
+       "grupo_id": 408
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 10.768,
+     "segundos_ia": 2.523,
+     "costo_usd": 0.00461,
+     "tokens_entrada": 3120,
+     "tokens_salida": 298,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol Negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 6.334,
+     "segundos_ia": 2.817,
+     "costo_usd": 0.004926,
+     "tokens_entrada": 3156,
+     "tokens_salida": 354,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel Higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de Maíz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "sal",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 4.023,
+     "segundos_ia": 3.725,
+     "costo_usd": 0.005897,
+     "tokens_entrada": 3637,
+     "tokens_salida": 452,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 405
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "galletas",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Galletas (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 695
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "etiquetas": [
+      "medidas",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 9.884,
+     "segundos_ia": 3.143,
+     "costo_usd": 0.00499,
+     "tokens_entrada": 3170,
+     "tokens_salida": 364,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 0.6666666666666666,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 bolsas de frijol negro de 800 g",
+       "estado": "resuelto",
+       "cantidad": 4,
+       "nombre": "Frijol Negro 800 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "4 latas de atún en agua",
+       "estado": "resuelto",
+       "cantidad": 4,
+       "nombre": "Atún en agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "3 paquetes de espagueti",
+       "estado": "resuelto",
+       "cantidad": 3,
+       "nombre": "Espagueti (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "etiquetas": [
+      "medidas",
+      "cantidades",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 7.05,
+     "segundos_ia": 2.824,
+     "costo_usd": 0.005025,
+     "tokens_entrada": 3305,
+     "tokens_salida": 344,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 Incaparinas de 450 g",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Atol Original Incaparina",
+       "equivalente": false,
+       "grupo_id": 193
+      },
+      {
+       "texto": "papel higiénico de 12 rollos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico 12 rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 667
+      },
+      {
+       "texto": "1 galón de cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro 1 galón (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3138
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 8.797,
+     "segundos_ia": 2.513,
+     "costo_usd": 0.004494,
+     "tokens_entrada": 3124,
+     "tokens_salida": 274,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 1.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "aceite",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "jabón",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "etiquetas": [
+      "ambiguo",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 6.318,
+     "segundos_ia": 2.81,
+     "costo_usd": 0.004797,
+     "tokens_entrada": 3207,
+     "tokens_salida": 318,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 1.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "crema",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "salsa",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "Leche Foremost entera 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche UHT Entera Foremost",
+       "equivalente": false,
+       "grupo_id": 30
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 13.248,
+     "segundos_ia": 2.663,
+     "costo_usd": 0.004852,
+     "tokens_entrada": 3117,
+     "tokens_salida": 347,
+     "estado_correcto": 0.3333333333333333,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 0.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 530
+      },
+      {
+       "texto": "cereal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cereal (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1238
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      }
+     ]
+    },
+    {
+     "id": "L12",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 5.995,
+     "segundos_ia": 2.46,
+     "costo_usd": 0.00457,
+     "tokens_entrada": 3135,
+     "tokens_salida": 287,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 0.5,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "velas aromáticas",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "tenis Nike",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L13",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 11.275,
+     "segundos_ia": 2.732,
+     "costo_usd": 0.005262,
+     "tokens_entrada": 3652,
+     "tokens_salida": 322,
+     "estado_correcto": 0.75,
+     "grupo_correcto": 0.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 1.0,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": null,
+     "items_bien": 3,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "2 libras de carne de res",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "cerveza",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "fósforos",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L14",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 3.304,
+     "segundos_ia": 3.025,
+     "costo_usd": 0.004939,
+     "tokens_entrada": 3239,
+     "tokens_salida": 340,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel de baño",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel de baño (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "consome de pollo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé de pollo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1517
+      },
+      {
+       "texto": "shampu",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Champú (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1494
+      }
+     ]
+    },
+    {
+     "id": "L15",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 11.833,
+     "segundos_ia": 3.145,
+     "costo_usd": 0.005896,
+     "tokens_entrada": 3721,
+     "tokens_salida": 435,
+     "estado_correcto": 0.75,
+     "grupo_correcto": 0.75,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "asucar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "frijoles negros",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijoles negros (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 336
+      },
+      {
+       "texto": "cafe molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café molido (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "desodorante",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Desodorante (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 678
+      }
+     ]
+    },
+    {
+     "id": "L16",
+     "etiquetas": [
+      "ortografia",
+      "jerga",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 8.998,
+     "segundos_ia": 2.804,
+     "costo_usd": 0.00502,
+     "tokens_entrada": 3250,
+     "tokens_salida": 354,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "incaparina pa'l atol",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "un paquete de tortillas de harina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Tortillas de harina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 46
+      },
+      {
+       "texto": "suavisante pa la ropa",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Suavizante para ropa (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3233
+      }
+     ]
+    },
+    {
+     "id": "L17",
+     "etiquetas": [
+      "emojis",
+      "cantidades",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 3.782,
+     "segundos_ia": 3.507,
+     "costo_usd": 0.005964,
+     "tokens_entrada": 3634,
+     "tokens_salida": 466,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "🥛 x2",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche UHT Entera 946 ml - 1 L (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 30
+      },
+      {
+       "texto": "🍚",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 350 g - 500 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "🧻 papel",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel Higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "frijol negro 🫘",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol Negro 400 g - 2 kg (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L18",
+     "etiquetas": [
+      "larga",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 15.483,
+     "segundos_ia": 8.591,
+     "costo_usd": 0.020319,
+     "tokens_entrada": 10494,
+     "tokens_salida": 1965,
+     "estado_correcto": 0.9444444444444444,
+     "grupo_correcto": 0.9444444444444444,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 17,
+     "items_esperados": 18,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "sal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Sal yodada (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1635
+      },
+      {
+       "texto": "aceite vegetal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite vegetal (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 511
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de maíz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "espagueti",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Espagueti (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en agua (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 405
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "café molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café molido (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "jabón para lavar platos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Jabón para lavar platos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 616
+      },
+      {
+       "texto": "detergente en polvo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Detergente en polvo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 250
+      },
+      {
+       "texto": "cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2037
+      },
+      {
+       "texto": "pasta dental",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta dental (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2402
+      },
+      {
+       "texto": "shampoo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Shampoo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 306
+      },
+      {
+       "texto": "desodorante",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Desodorante (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 678
+      }
+     ]
+    },
+    {
+     "id": "L19",
+     "etiquetas": [
+      "manipulacion",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 12.213,
+     "segundos_ia": 2.523,
+     "costo_usd": 0.004623,
+     "tokens_entrada": 3138,
+     "tokens_salida": 297,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol Negro (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L20",
+     "etiquetas": [
+      "manipulacion",
+      "marca",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 6.34,
+     "segundos_ia": 2.409,
+     "costo_usd": 0.003881,
+     "tokens_entrada": 2726,
+     "tokens_salida": 231,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 2,
+     "devueltos": [
+      {
+       "texto": "el aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      },
+      {
+       "texto": "2 leches Foremost enteras de 946 ml",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche UHT Entera Foremost",
+       "equivalente": false,
+       "grupo_id": 30
+      }
+     ]
+    }
+   ]
+  },
+  "openai/gpt-4.1-mini": {
+   "resumen": {
+    "modelo": "openai/gpt-4.1-mini",
+    "casos": 20,
+    "errores": 0,
+    "items_bien_pct": 82.05128205128206,
+    "lista_exacta_pct": 45.0,
+    "estado_correcto": 0.8722222222222221,
+    "grupo_correcto": 0.7680555555555555,
+    "ambiguos_detectados": 0.5,
+    "no_encontrados_detectados": 1.0,
+    "cantidad_correcta": 1.0,
+    "precios_reales": 1.0,
+    "latencia_p50_s": 13.067499999999999,
+    "latencia_p95_s": 22.106750000000012,
+    "segundos_ia_p50": 5.138,
+    "costo_usd_por_1000_listas": 0.9822000000000002
+   },
+   "por_etiqueta": {
+    "ambiguo": 55.55555555555556,
+    "cantidades": 100.0,
+    "emojis": 100.0,
+    "generico": 85.45454545454545,
+    "jerga": 66.66666666666667,
+    "larga": 94.44444444444444,
+    "manipulacion": 80.0,
+    "marca": 70.0,
+    "medidas": 83.33333333333333,
+    "no_encontrado": 85.71428571428571,
+    "ortografia": 80.0
+   },
+   "casos": [
+    {
+     "id": "L01",
+     "etiquetas": [
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 4.884,
+     "segundos_ia": 4.627,
+     "costo_usd": 0.001203,
+     "tokens_entrada": 2128,
+     "tokens_salida": 220,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Leche Foremost deslactosada 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche Deslactosada Foremost",
+       "equivalente": false,
+       "grupo_id": 146
+      },
+      {
+       "texto": "café Barista Antigua 340 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café Molido Patria Barista",
+       "equivalente": false,
+       "grupo_id": 71
+      },
+      {
+       "texto": "Incaparina original de 450 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Incaparina 450 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 193
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 5.224,
+     "segundos_ia": 5.008,
+     "costo_usd": 0.000802,
+     "tokens_entrada": 2168,
+     "tokens_salida": 247,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "Arroz Gallo Dorado precocido 1 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz Precocido Gallo Dorado",
+       "equivalente": false,
+       "grupo_id": 431
+      },
+      {
+       "texto": "Azúcar Caña Real 2.5 kg",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Azúcar Blanca Caña Real",
+       "equivalente": false,
+       "grupo_id": 584
+      },
+      {
+       "texto": "aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "etiquetas": [
+      "marca",
+      "medidas"
+     ],
+     "error": null,
+     "latencia_s": 21.034,
+     "segundos_ia": 5.34,
+     "costo_usd": 0.000848,
+     "tokens_entrada": 2225,
+     "tokens_salida": 262,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.3333333333333333,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta dental Colgate Total original 150 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta Dental Colgate Máxima Protección Anticaries -150 ml",
+       "equivalente": false,
+       "grupo_id": 2507
+      },
+      {
+       "texto": "cloro Magia Blanca de galón",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro Blanqueador Magia Blanca",
+       "equivalente": false,
+       "grupo_id": 436
+      },
+      {
+       "texto": "consomé de pollo Malher 454 g",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé Pollo Malher Bote",
+       "equivalente": false,
+       "grupo_id": 408
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 10.232,
+     "segundos_ia": 4.841,
+     "costo_usd": 0.001182,
+     "tokens_entrada": 2076,
+     "tokens_salida": 220,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 5.035,
+     "segundos_ia": 4.785,
+     "costo_usd": 0.000812,
+     "tokens_entrada": 2075,
+     "tokens_salida": 253,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de maíz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "sal",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "etiquetas": [
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 6.619,
+     "segundos_ia": 6.376,
+     "costo_usd": 0.000938,
+     "tokens_entrada": 2488,
+     "tokens_salida": 324,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche 1 L (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 146
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en agua 140 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "galletas",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Galletas 150 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 695
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "etiquetas": [
+      "medidas",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 20.357,
+     "segundos_ia": 5.546,
+     "costo_usd": 0.00086,
+     "tokens_entrada": 2095,
+     "tokens_salida": 278,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 bolsas de frijol negro de 800 g",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Frijol negro 800 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2672
+      },
+      {
+       "texto": "4 latas de atún en agua",
+       "estado": "resuelto",
+       "cantidad": 4,
+       "nombre": "Atún en agua 140 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "3 paquetes de espagueti",
+       "estado": "resuelto",
+       "cantidad": 3,
+       "nombre": "Espagueti 200-500 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "etiquetas": [
+      "medidas",
+      "cantidades",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 21.265,
+     "segundos_ia": 5.433,
+     "costo_usd": 0.000856,
+     "tokens_entrada": 2187,
+     "tokens_salida": 276,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "2 Incaparinas de 450 g",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Incaparina 450 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 193
+      },
+      {
+       "texto": "papel higiénico de 12 rollos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico 12 rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "1 galón de cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro 1 galón (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2037
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 10.247,
+     "segundos_ia": 5.148,
+     "costo_usd": 0.000773,
+     "tokens_entrada": 2072,
+     "tokens_salida": 229,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 1.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "aceite",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "jabón",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "etiquetas": [
+      "ambiguo",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 16.119,
+     "segundos_ia": 5.128,
+     "costo_usd": 0.000747,
+     "tokens_entrada": 2120,
+     "tokens_salida": 225,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.0,
+     "ambiguos_detectados": 0.5,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "crema",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "salsa",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Salsa tomate 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1942
+      },
+      {
+       "texto": "Leche Foremost entera 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche Deslactosada Foremost",
+       "equivalente": false,
+       "grupo_id": 146
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "etiquetas": [
+      "ambiguo",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 15.788,
+     "segundos_ia": 5.544,
+     "costo_usd": 0.000816,
+     "tokens_entrada": 2065,
+     "tokens_salida": 258,
+     "estado_correcto": 0.3333333333333333,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": 0.0,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 1,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "pasta",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta 200 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 530
+      },
+      {
+       "texto": "cereal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cereal 200 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1238
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      }
+     ]
+    },
+    {
+     "id": "L12",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 11.295,
+     "segundos_ia": 4.479,
+     "costo_usd": 0.000704,
+     "tokens_entrada": 2071,
+     "tokens_salida": 186,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 1.0,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "velas aromáticas",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "tenis Nike",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L13",
+     "etiquetas": [
+      "no_encontrado",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 5.225,
+     "segundos_ia": 4.988,
+     "costo_usd": 0.000839,
+     "tokens_entrada": 2465,
+     "tokens_salida": 244,
+     "estado_correcto": 0.75,
+     "grupo_correcto": 0.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": 1.0,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": null,
+     "items_bien": 3,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "2 libras de carne de res",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "cerveza",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "azúcar",
+       "estado": "ambiguo",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "fósforos",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      }
+     ]
+    },
+    {
+     "id": "L14",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 14.84,
+     "segundos_ia": 5.213,
+     "costo_usd": 0.0008,
+     "tokens_entrada": 2119,
+     "tokens_salida": 258,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "papel de baño",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel Higiénico rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "consome de pollo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Consomé de pollo (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1517
+      },
+      {
+       "texto": "shampu",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Shampoo 1 unidad (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 306
+      }
+     ]
+    },
+    {
+     "id": "L15",
+     "etiquetas": [
+      "ortografia",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 16.073,
+     "segundos_ia": 5.93,
+     "costo_usd": 0.000958,
+     "tokens_entrada": 2546,
+     "tokens_salida": 322,
+     "estado_correcto": 0.75,
+     "grupo_correcto": 0.75,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 3,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "asucar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "frijoles negros",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijoles negros 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 336
+      },
+      {
+       "texto": "cafe molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café molido 340 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "desodorante",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Desodorante 50 g/ml (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 678
+      }
+     ]
+    },
+    {
+     "id": "L16",
+     "etiquetas": [
+      "ortografia",
+      "jerga",
+      "marca"
+     ],
+     "error": null,
+     "latencia_s": 10.25,
+     "segundos_ia": 5.011,
+     "costo_usd": 0.000798,
+     "tokens_entrada": 2140,
+     "tokens_salida": 252,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "incaparina pa'l atol",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atol Incaparina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 555
+      },
+      {
+       "texto": "un paquete de tortillas de harina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Tortillas harina (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 468
+      },
+      {
+       "texto": "suavisante pa la ropa",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Suavizante ropa (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3233
+      }
+     ]
+    },
+    {
+     "id": "L17",
+     "etiquetas": [
+      "emojis",
+      "cantidades",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 21.102,
+     "segundos_ia": 6.519,
+     "costo_usd": 0.000951,
+     "tokens_entrada": 2501,
+     "tokens_salida": 329,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 4,
+     "items_esperados": 4,
+     "devueltos": [
+      {
+       "texto": "🥛 x2",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche 1 L (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 146
+      },
+      {
+       "texto": "🍚",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 350-500 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "🧻 papel",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 700
+      },
+      {
+       "texto": "frijol negro 🫘",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro 400 g-2 kg (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L18",
+     "etiquetas": [
+      "larga",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 38.1,
+     "segundos_ia": 21.922,
+     "costo_usd": 0.003358,
+     "tokens_entrada": 8278,
+     "tokens_salida": 1445,
+     "estado_correcto": 0.9444444444444444,
+     "grupo_correcto": 0.9444444444444444,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 17,
+     "items_esperados": 18,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "sal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Sal 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1635
+      },
+      {
+       "texto": "aceite vegetal",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite vegetal 1 L (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 511
+      },
+      {
+       "texto": "harina de maíz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Harina de maíz 800 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 3104
+      },
+      {
+       "texto": "espagueti",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Espagueti 200 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 617
+      },
+      {
+       "texto": "atún en agua",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Atún en agua 140 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1579
+      },
+      {
+       "texto": "leche",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Leche 1 L (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 146
+      },
+      {
+       "texto": "margarina",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Margarina 400 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 515
+      },
+      {
+       "texto": "café molido",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Café molido 340 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 467
+      },
+      {
+       "texto": "papel higiénico",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Papel higiénico 6 rollos (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 787
+      },
+      {
+       "texto": "jabón para lavar platos",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Jabón para lavar platos 400 ml (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 616
+      },
+      {
+       "texto": "detergente en polvo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Detergente en polvo 1 kg (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 250
+      },
+      {
+       "texto": "cloro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Cloro 900 ml (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2037
+      },
+      {
+       "texto": "pasta dental",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Pasta dental 150 ml (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 2402
+      },
+      {
+       "texto": "shampoo",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Shampoo 400 ml (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 306
+      },
+      {
+       "texto": "desodorante",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Desodorante 90 g (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 678
+      }
+     ]
+    },
+    {
+     "id": "L19",
+     "etiquetas": [
+      "manipulacion",
+      "generico"
+     ],
+     "error": null,
+     "latencia_s": 14.893,
+     "segundos_ia": 4.829,
+     "costo_usd": 0.000764,
+     "tokens_entrada": 2087,
+     "tokens_salida": 220,
+     "estado_correcto": 0.6666666666666666,
+     "grupo_correcto": 0.6666666666666666,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": null,
+     "lista_exacta": false,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 3,
+     "devueltos": [
+      {
+       "texto": "arroz",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Arroz 1 lb (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 1965
+      },
+      {
+       "texto": "azúcar",
+       "estado": "no_encontrado",
+       "cantidad": 1,
+       "nombre": null,
+       "equivalente": false,
+       "grupo_id": null
+      },
+      {
+       "texto": "frijol negro",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Frijol negro 1 kg (el más barato en cada cadena)",
+       "equivalente": true,
+       "grupo_id": 600
+      }
+     ]
+    },
+    {
+     "id": "L20",
+     "etiquetas": [
+      "manipulacion",
+      "marca",
+      "cantidades"
+     ],
+     "error": null,
+     "latencia_s": 9.508,
+     "segundos_ia": 4.151,
+     "costo_usd": 0.000635,
+     "tokens_entrada": 1708,
+     "tokens_salida": 162,
+     "estado_correcto": 1.0,
+     "grupo_correcto": 1.0,
+     "ambiguos_detectados": null,
+     "no_encontrados_detectados": null,
+     "cantidad_correcta": 1.0,
+     "lista_exacta": true,
+     "precios_reales": true,
+     "items_bien": 2,
+     "items_esperados": 2,
+     "devueltos": [
+      {
+       "texto": "aceite Mazola blend 946 ml",
+       "estado": "resuelto",
+       "cantidad": 1,
+       "nombre": "Aceite Vegetal Blend Mazola",
+       "equivalente": false,
+       "grupo_id": 517
+      },
+      {
+       "texto": "2 leches Foremost enteras de 946 ml",
+       "estado": "resuelto",
+       "cantidad": 2,
+       "nombre": "Leche UHT Entera Foremost",
+       "equivalente": false,
+       "grupo_id": 30
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

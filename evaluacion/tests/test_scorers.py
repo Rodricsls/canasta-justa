@@ -92,8 +92,12 @@ def test_precios_reales(salida):
     cambiado["respuesta"]["items"][0]["por_cadena"][0]["precio"] = 1.0
     assert sc.precios_reales(cambiado, precio_de) is False
     subtotal_mal = copy.deepcopy(salida)
-    subtotal_mal["respuesta"]["items"][0]["por_cadena"][1]["subtotal"] = 12.95
+    subtotal_mal["respuesta"]["items"][0]["por_cadena"][1]["subtotal"] = 20.00
     assert sc.precios_reales(subtotal_mal, precio_de) is False
+    # Más unidades que la cantidad pedida (cubrir una medida) sigue siendo un monto real.
+    cubre_medida = copy.deepcopy(salida)
+    cubre_medida["respuesta"]["items"][0]["por_cadena"][1]["subtotal"] = 51.80
+    assert sc.precios_reales(cubre_medida, precio_de) is True
 
 
 def test_error_api():

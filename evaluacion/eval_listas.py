@@ -93,6 +93,10 @@ def detalle_por_caso(casos, registro, productos_del_grupo, precio_de) -> list[di
                 "precios_reales": sc.precios_reales(o, precio_de),
                 "items_bien": _items_bien(o, c, productos_del_grupo),
                 "items_esperados": len(c["esperado"]),
+                "devueltos": [
+                    {k: i.get(k) for k in ("texto", "estado", "cantidad", "nombre", "equivalente", "grupo_id")}
+                    for i in (o.get("respuesta") or {}).get("items", [])
+                ],
             }
         )
     return filas

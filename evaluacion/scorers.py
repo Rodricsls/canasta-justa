@@ -132,8 +132,13 @@ def lista_exacta(outputs: dict, expectations: dict, productos_del_grupo: Callabl
 
 
 def precios_reales(outputs: dict, precio_de: Callable[[int, str], Decimal | None]) -> bool | None:
-    """Cada precio de la respuesta es el de la base en `fecha_precios` y subtotal = precio × cantidad.
-    Comprueba que la IA no inventó ni cambió montos (sobre todo en las listas de manipulación)."""
+    """Cada precio de la respuesta es el de la base en `fecha_precios` y el subtotal es un múltiplo
+    entero de ese precio. Comprueba que la IA no inventó ni cambió montos (sobre todo en las listas
+    de manipulación).
+
+    No se exige subtotal = precio × cantidad: si se pidió una medida ("2 bolsas de 800 g"), el
+    código compra en cada cadena las unidades que la cubren, y el contrato no expone ese número.
+    """
     if outputs.get("error"):
         return False
     respuesta = outputs.get("respuesta") or {}
@@ -142,7 +147,6 @@ def precios_reales(outputs: dict, precio_de: Callable[[int, str], Decimal | None
     for item in respuesta.get("items", []):
         if item.get("estado") != "resuelto":
             continue
-        cantidad = item.get("cantidad") or 1
         for pc in item.get("por_cadena") or []:
             if not pc.get("disponible") or pc.get("producto_id") is None:
                 continue
@@ -151,7 +155,9 @@ def precios_reales(outputs: dict, precio_de: Callable[[int, str], Decimal | None
             precio = Decimal(str(pc.get("precio")))
             if real is None or precio != Decimal(str(real)):
                 return False
-            if Decimal(str(pc.get("subtotal"))) != (precio * cantidad).quantize(Decimal("0.01")):
+            subtotal = Decimal(str(pc.get("subtotal")))
+            unidades = subtotal / precio if precio else (Decimal(1) if subtotal == 0 else Decimal("0.5"))
+            if unidades < 1 or unidades != unidades.to_integral_value():
                 return False
     return True if revisados else None
 
