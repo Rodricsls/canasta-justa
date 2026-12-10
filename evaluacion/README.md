@@ -28,9 +28,9 @@ Los productos se etiquetan por `cadena:sku_cadena` (p. ej. `latorre:16576`) y no
   `subtotal = precio × cantidad`. Así se comprueba que la IA no cambia montos, ni siquiera
   en las listas de manipulación.
 
-Reparto de las listas: marca (5), genéricos (8), medidas y cantidades (5), ambiguos (3),
-no encontrados (2), ortografía y jerga (3), emojis (1), lista larga de 18 ítems (1) y
-manipulación (2). Una lista puede tener varias etiquetas. Los "no encontrados" son productos
+Listas por etiqueta: genéricos (12), marca (7), medidas (4), cantidades (4), ambiguos (3),
+ortografía (3), no encontrados (2), manipulación (2), jerga (1), emojis (1) y una lista
+larga de 18 ítems (1). Una lista puede tener varias etiquetas. Los "no encontrados" son productos
 que la fotografía local no tiene (carne, cerveza, velas, tenis).
 
 ## Cómo correrlo (local, nunca contra Azure)
