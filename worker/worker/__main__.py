@@ -3,6 +3,7 @@
     python -m worker                      # = recolectar: corre las cadenas de CADENAS_ACTIVAS
     python -m worker recolectar
     python -m worker exportar --fecha AAAA-MM-DD --salida ../db/datos
+    python -m worker exportar-grupos --salida ../db/datos   # después de emparejar (api)
 
 Código de salida de recolectar: 0 si al menos una cadena guardó productos; 1 si fallaron todas
 (así el job de Azure aparece como fallido).
@@ -153,6 +154,15 @@ def comando_exportar(args) -> int:
     return 0 if n else 1
 
 
+def comando_exportar_grupos(args) -> int:
+    from .exportar import exportar_grupos
+
+    with _conectar() as conn:
+        archivo, n_grupos, n_enlaces = exportar_grupos(conn, Path(args.salida))
+    print(f"{archivo}: {n_grupos} grupos y {n_enlaces} productos agrupados")
+    return 0 if n_grupos else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -162,9 +172,13 @@ def main(argv: list[str] | None = None) -> int:
     exp = sub.add_parser("exportar", help="genera db/datos/10_precios_AAAA-MM-DD.sql")
     exp.add_argument("--fecha", help="AAAA-MM-DD (por defecto, hoy en Guatemala)")
     exp.add_argument("--salida", default="../db/datos", help="carpeta de salida (por defecto ../db/datos)")
+    grp = sub.add_parser("exportar-grupos", help="genera db/datos/20_grupos.sql (después de emparejar)")
+    grp.add_argument("--salida", default="../db/datos", help="carpeta de salida (por defecto ../db/datos)")
     args = parser.parse_args(argv)
     if args.comando == "exportar":
         return comando_exportar(args)
+    if args.comando == "exportar-grupos":
+        return comando_exportar_grupos(args)
     return comando_recolectar(args)
 
 
