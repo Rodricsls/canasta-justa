@@ -210,3 +210,29 @@ def test_modelo_caido_responde_503(cliente):
     r = cotizar(cliente, lista=LISTA)
     assert r.status_code == 503
     assert r.json() == {"detail": "El servicio de interpretación no está disponible en este momento; intente de nuevo."}
+
+
+def test_numero_de_la_medida_no_se_cuenta_como_cantidad(cliente, interprete):
+    """El modelo devolvió cantidad 2 y medida 2 L para "2 litros de leche": son 2 L, no 4 L."""
+    interprete.items[0] = extraido("2 litros de leche La Vaquita", "leche entera", "La Vaquita", 2, 2, "l")
+    leche = cotizar(cliente, lista=LISTA).json()["items"][0]
+    assert leche["presentacion_por_confirmar"] == "2 × 1 L" and leche["cantidad"] == 2
+
+
+@pytest.mark.parametrize(
+    ("texto", "cantidad", "medida", "esperado"),
+    [
+        ("2 litros de leche", 2, 2, 1),  # el único número es la medida
+        ("leche de 2 litros", 2, 2.0, 1),
+        ("2 leches de 1 litro", 2, 1, 2),  # dos números: cantidad y medida
+        ("3 leches de 3 litros", 3, 3, 3),
+        ("dos litros de leche", 2, 2, 2),  # sin dígitos no se adivina
+        ("6 huevos", 6, None, 6),
+        ("arroz", None, None, 1),
+        ("200 jabones", 200, None, 99),
+    ],
+)
+def test_unidades_pedidas(texto, cantidad, medida, esperado):
+    from app.cotizacion import unidades_pedidas
+
+    assert unidades_pedidas(texto, cantidad, medida) == esperado
