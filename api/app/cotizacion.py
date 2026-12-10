@@ -7,6 +7,7 @@
 - `cotizar_lista` / `cotizar_items`: orquestan base de datos, búsqueda e intérprete.
 """
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import ROUND_CEILING, Decimal
@@ -68,6 +69,23 @@ class ItemPendiente:
 
 def hoy() -> date:
     return datetime.now(ZONA).date()
+
+
+def unidades_pedidas(texto: str, cantidad: int | None, medida_valor: float | None) -> int:
+    """Unidades que pidió la persona (1–99).
+
+    En "2 litros de leche" el 2 es la medida, no la cantidad, pero el modelo a veces lo devuelve
+    en los dos campos y la compra se duplica (4 L). Si el texto tiene un solo número y es igual
+    a la medida, ese número ya está contado en la medida: la cantidad es 1. Con dos números
+    ("2 leches de 1 litro") se respeta lo que dijo el modelo.
+    """
+    unidades = min(max(cantidad or 1, 1), MAX_UNIDADES)
+    if medida_valor is None or unidades == 1:
+        return unidades
+    numeros = re.findall(r"\d+(?:[.,]\d+)?", texto)
+    if len(numeros) == 1 and Decimal(numeros[0].replace(",", ".")) == Decimal(str(medida_valor)) == unidades:
+        return 1
+    return unidades
 
 
 # --- Elección de presentación y equivalentes -------------------------------------------------
@@ -367,7 +385,7 @@ def cotizar_lista(
     precios = catalogo.precios_por_grupo(conn, sorted({g for ids in validos.values() for g in ids}))
     items: list[ItemResuelto | ItemPendiente] = []
     for indice, extraido in enumerate(extraidos):
-        cantidad = min(max(extraido.cantidad or 1, 1), MAX_UNIDADES)
+        cantidad = unidades_pedidas(extraido.texto, extraido.cantidad, extraido.medida_valor)
         eleccion = elecciones.get(indice)
         ids = validos.get(indice, [])
         decision = eleccion.decision if eleccion else "no_encontrado"
