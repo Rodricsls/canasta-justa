@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from test_guardar import LATORRE, contar, producto
 
-from worker.exportar import exportar, generar_sql
+from worker.exportar import exportar, exportar_grupos, generar_sql
 from worker.guardar import guardar_cadena
 
 FECHA = date(2026, 12, 9)
@@ -40,6 +40,41 @@ def test_exportar_recrea_los_precios_y_aguanta_comillas(conn, tmp_path):
     # Cargarlo dos veces no duplica
     conn.execute(cuerpo)
     assert contar(conn, "prueba-e") == (2, 2)
+
+
+def test_exportar_grupos_se_recargan_por_sku(conn, tmp_path):
+    guardar_cadena(conn, LATORRE, [producto("prueba-g1", nombre="Leche D'Gari 1 L")], FECHA)
+    vector = "[" + ",".join(["0.5"] * 384) + "]"
+    gid = conn.execute(
+        "INSERT INTO grupos (nombre, marca, categoria, cantidad_medida, unidad_medida, embedding) "
+        "VALUES ('Leche D''Gari', 'D''Gari', 'abarrotes', 1000, 'ml', %s::vector) RETURNING id",
+        (vector,),
+    ).fetchone()[0]
+    conn.execute(
+        "INSERT INTO producto_grupo (producto_id, grupo_id, confianza, metodo) "
+        "SELECT id, %s, 0.950, 'llm' FROM productos WHERE sku_cadena = 'prueba-g1'",
+        (gid,),
+    )
+
+    archivo, n_grupos, n_enlaces = exportar_grupos(conn, tmp_path)
+    assert archivo.name == "20_grupos.sql"
+    assert n_grupos >= 1 and n_enlaces >= 1
+    texto = archivo.read_text(encoding="utf-8")
+    assert "D''Gari" in texto
+
+    # Se borra el grupo y se recrea desde el archivo; el producto se busca por su sku
+    conn.execute("DELETE FROM grupos WHERE id = %s", (gid,))
+    cuerpo = texto.replace("BEGIN;", "").replace("COMMIT;", "")
+    conn.execute(cuerpo)
+    fila = conn.execute(
+        "SELECT g.nombre, g.marca, g.embedding IS NOT NULL, pg.confianza, pg.metodo "
+        "FROM producto_grupo pg JOIN grupos g ON g.id = pg.grupo_id JOIN productos p ON p.id = pg.producto_id "
+        "WHERE p.sku_cadena = 'prueba-g1'"
+    ).fetchone()
+    assert fila == ("Leche D'Gari", "D'Gari", True, Decimal("0.950"), "llm")
+    # La secuencia queda por delante de los ids cargados
+    siguiente = conn.execute("SELECT nextval(pg_get_serial_sequence('grupos', 'id'))").fetchone()[0]
+    assert siguiente > gid
 
 
 def test_fecha_sin_precios(conn):

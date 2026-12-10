@@ -1,6 +1,6 @@
 # Todo el sistema con un solo comando:   cp .env.example .env   (y llenar los secretos)
 #                                        docker compose up --build
-# web http://localhost:8080 · api http://localhost:8000/docs · mlflow http://localhost:5000
+# web http://localhost:8080 (o WEB_PUERTO_LOCAL) · api http://localhost:8000/docs · mlflow http://localhost:5000
 # El worker (scrapers) no arranca solo:  docker compose run --rm worker
 # Carril dueño: Nube y datos.
 
@@ -55,7 +55,7 @@ services:
       API_URL: ${API_URL:-http://localhost:8000}
       MODO_DATOS: ${MODO_DATOS:-real}
     ports:
-      - "8080:8080"
+      - "${WEB_PUERTO_LOCAL:-8080}:8080"
     depends_on:
       - api
 
