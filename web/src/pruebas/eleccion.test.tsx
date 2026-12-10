@@ -1,0 +1,78 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { ApiError, type Cotizacion, type ItemCotizado } from "../api";
+import cotizacion from "../api/ejemplos/cotizacion.json";
+import { crearClienteEjemplos } from "../api/ejemplos";
+import { listaConEleccion } from "../lib/eleccion";
+import { Inicio } from "../paginas/Inicio";
+
+const cotizar = vi.fn();
+vi.mock("../api", async (original) => {
+  const real = await original<typeof import("../api")>();
+  return {
+    ...real,
+    api: {
+      cotizar: (...a: unknown[]) => cotizar(...a),
+      cadenas: () => Promise.resolve([{ id: "walmart", nombre: "Walmart" }, { id: "latorre", nombre: "La Torre" }]),
+    },
+  };
+});
+
+const cot = cotizacion as Cotizacion;
+const aceite = cot.items.find((i) => i.texto === "aceite")!;
+const palma = aceite.opciones!.find((o) => o.grupo_id === 311)!;
+const LISTA_ELEGIDA = "2 litros de leche La Vaquita, arroz de libra, papel higiénico, Aceite de palma Real 750 ml, velas aromáticas";
+
+describe("listaConEleccion", () => {
+  it("cambia solo el texto del ambiguo elegido y conserva el orden", () => {
+    const desordenados = [...cot.items].reverse();
+    expect(listaConEleccion(desordenados, aceite, palma)).toBe(LISTA_ELEGIDA);
+  });
+
+  it("antepone la cantidad cuando es mayor que 1", () => {
+    const items: ItemCotizado[] = [
+      { indice: 0, texto: "leche", estado: "resuelto" },
+      { indice: 1, texto: "3 aceites", estado: "ambiguo", cantidad: 3 },
+      { indice: 2, texto: "jabón", estado: "ambiguo" },
+    ];
+    expect(listaConEleccion(items, items[1], palma)).toBe("leche, 3 Aceite de palma Real 750 ml, jabón");
+  });
+});
+
+describe("Inicio: elegir una opción de un ambiguo", () => {
+  beforeEach(() => cotizar.mockReset());
+
+  const cotizarYElegir = async (segunda: () => void) => {
+    cotizar.mockResolvedValueOnce(cot);
+    segunda();
+    render(
+      <MemoryRouter>
+        <Inicio />
+      </MemoryRouter>,
+    );
+    await userEvent.type(screen.getByLabelText("Tu lista de compras"), "2 litros de leche, arroz, aceite");
+    await userEvent.click(screen.getByRole("button", { name: "Comparar precios" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Aceite de palma Real/ }));
+  };
+
+  it("vuelve a cotizar con `lista` (no con `items`) para no amarrar los genéricos", async () => {
+    const resuelta = await crearClienteEjemplos({ demoraMs: 0, persistir: false }).cotizar({ lista: LISTA_ELEGIDA });
+    let terminar!: (c: Cotizacion) => void;
+    await cotizarYElegir(() => cotizar.mockReturnValueOnce(new Promise((ok) => (terminar = ok))));
+
+    expect(cotizar).toHaveBeenLastCalledWith({ lista: LISTA_ELEGIDA });
+    expect(screen.getByRole("status")).toHaveTextContent("Recalculando con tu elección");
+    terminar(resuelta);
+    expect(await screen.findByLabelText("Tu lista de compras")).toHaveValue(LISTA_ELEGIDA);
+    expect(screen.queryByRole("button", { name: /Aceite de palma Real/ })).not.toBeInTheDocument();
+  });
+
+  it("si el modelo no responde (503) muestra el mensaje y deja elegir de nuevo", async () => {
+    await cotizarYElegir(() =>
+      cotizar.mockRejectedValueOnce(new ApiError(503, "El servicio de IA no está disponible. Intenta de nuevo en un momento.")),
+    );
+    expect(await screen.findByText(/no está disponible/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Aceite de palma Real/ })).toBeEnabled();
+  });
+});
