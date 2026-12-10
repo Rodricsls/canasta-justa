@@ -83,3 +83,28 @@ def test_detalle_id_no_entero_422(cliente):
     respuesta = cliente.get("/productos/abc")
     assert respuesta.status_code == 422
     assert respuesta.json()["detail"] == "Solicitud inválida. grupo_id: debe ser un número entero"
+
+
+def test_patron_inicio_limpia_el_texto():
+    from app.catalogo import patron_inicio
+
+    assert patron_inicio("Azúcar") == "^azucar(s|es)?( |$)"
+    assert patron_inicio("  pasta   dental ") == "^pasta dental(s|es)?( |$)"
+    assert patron_inicio("aceite (de) cocina.*") == "^aceite de cocina(s|es)?( |$)"  # nunca regex del usuario
+    assert patron_inicio("¿?") == ""
+
+
+def test_nombre_que_empieza_con_la_consulta_sale_primero(conn, cliente):
+    """"azúcar" no debe traer primero "Bebida … Sin Azúcar" (hallazgo de la evaluación F08)."""
+    for gid, nombre in [(98001, "Bebida Almendra Sin Azúcar"), (98002, "Yogurt Griego Sin Azúcar"),
+                        (98003, "Azúcar Blanca Caña Real")]:
+        conn.execute("INSERT INTO grupos (id, nombre, categoria) VALUES (%s, %s, 'abarrotes')", (gid, nombre))
+        conn.execute(
+            """INSERT INTO productos (id, cadena_id, sku_cadena, nombre, categoria)
+               VALUES (%s, 'walmart', %s, %s, 'abarrotes')""",
+            (gid, f"sku-{gid}", nombre),
+        )
+        conn.execute("INSERT INTO producto_grupo (producto_id, grupo_id, confianza, metodo) VALUES (%s, %s, 1, 'texto')",
+                     (gid, gid))
+    r = cliente.get("/productos/buscar", params={"q": "azúcar"}).json()
+    assert r[0]["nombre"] == "Azúcar Blanca Caña Real"

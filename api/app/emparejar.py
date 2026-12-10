@@ -44,12 +44,13 @@ class Resumen:
     grupos_nuevos: int = 0
     llamadas_llm: int = 0
     sin_decidir: int = 0
+    separados: int = 0
 
     def linea(self) -> str:
         return (
             f"emparejar: productos={self.productos} embeddings={self.embeddings} por_ean={self.por_ean} "
             f"por_llm={self.por_llm} grupos_nuevos={self.grupos_nuevos} llamadas_llm={self.llamadas_llm} "
-            f"sin_decidir={self.sin_decidir}"
+            f"sin_decidir={self.sin_decidir} separados={self.separados}"
         )
 
 
@@ -166,8 +167,45 @@ def _marca(texto: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", sin_acentos.lower())
 
 
+_MEDIDA = r"(?:g|gr|grs|kg|mg|ml|l|lt|lts|cc|oz|lb|lbs)\b"
+_PAQUETE = [
+    re.compile(r"\b(\d+)\s*-?\s*(?:pack|pk)\b"),  # "6 Pack", "3-pack"
+    re.compile(rf"\b(?:pack|paquete|fardo|caja)\s*(?:de|x)?\s*(\d+)\b(?!\s*{_MEDIDA})"),  # "Pack de 6"
+    re.compile(r"\b(\d+)\s*x\s*\d"),  # "6 x 1 L", "6x355ml"
+]
+_COMBO = re.compile(r"\b(?:kit(?!\s*kat)|combo|set|duo)\b|\b(?:shampoo|champu)\s*(?:y|\+|&)\s*acondicionador")
+
+
+def _normalizar(texto: str | None) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", (texto or "").lower()) if not unicodedata.combining(c))
+
+
+def unidades_paquete(nombre: str | None) -> int:
+    """Cuántas unidades trae el artículo según su nombre ("6 Pack - 1 L c/u" → 6; si no dice, 1).
+
+    La medida del catálogo es por unidad, así que un paquete de 6 leches y una leche dicen los
+    dos "1000 ml". Solo cuenta paquetes ("Pack", "Paquete", "Fardo", "6 x 1 L"): "12 Uds" o
+    "56 Unidades" describen el contenido de UN artículo (rollos, pañales) y una cadena a veces
+    no lo pone en el nombre. "Doypack" es un tipo de bolsa, no un paquete.
+    """
+    texto = _normalizar(nombre)
+    if re.search(r"\bsix\s*pack\b", texto):
+        return 6
+    for patron in _PAQUETE:
+        m = patron.search(texto)
+        if m and int(m.group(1)) >= 2:
+            return int(m.group(1))
+    return 1
+
+
+def es_combo(nombre: str | None) -> bool:
+    """Kits y combos ("Shampoo y Acondicionador") no son la misma presentación que uno solo."""
+    return bool(_COMBO.search(_normalizar(nombre)))
+
+
 def compatibles(producto: dict, grupo: dict) -> bool:
-    """Filtro en código antes del LLM: misma marca y misma medida (si ambos las tienen).
+    """Filtro en código antes del LLM: misma marca y misma medida (si ambos las tienen), mismo
+    número de unidades por paquete y combo solo con combo.
 
     En la prueba con datos reales el modelo unió marcas y tamaños distintos con confianza alta;
     estas dos reglas no se le delegan. Ante la duda, no se une (un grupo de más es mejor que una
@@ -183,7 +221,36 @@ def compatibles(producto: dict, grupo: dict) -> bool:
         cant_p, cant_g = Decimal(cant_p), Decimal(cant_g)
         if abs(cant_p - cant_g) / max(cant_p, cant_g) > TOLERANCIA_MEDIDA:
             return False
-    return True
+    if unidades_paquete(producto.get("nombre")) != unidades_paquete(grupo.get("nombre")):
+        return False
+    return es_combo(producto.get("nombre")) == es_combo(grupo.get("nombre"))
+
+
+_SQL_UNIONES_LLM = """
+SELECT p.id, p.nombre, p.marca, p.cantidad_medida, p.unidad_medida,
+       g.nombre AS g_nombre, g.marca AS g_marca, g.cantidad_medida AS g_cantidad, g.unidad_medida AS g_unidad
+FROM producto_grupo pg
+JOIN productos p ON p.id = pg.producto_id
+JOIN grupos g ON g.id = pg.grupo_id
+WHERE pg.metodo = 'llm'
+ORDER BY p.id
+"""
+
+
+def revisar_uniones_llm(conn: Connection) -> int:
+    """Vuelve a pasar las reglas de código sobre las uniones que ya decidió el LLM y suelta las
+    que no las cumplen; esos productos se procesan otra vez en esta misma corrida. Así una regla
+    nueva corrige también los datos de corridas anteriores (por ejemplo, un paquete de 6 unido a
+    una unidad). Las uniones por EAN no se tocan: el código de barras es el mismo artículo."""
+    separados = 0
+    with conn.transaction():
+        for f in conn.execute(_SQL_UNIONES_LLM).fetchall():
+            grupo = {"nombre": f["g_nombre"], "marca": f["g_marca"],
+                     "cantidad_medida": f["g_cantidad"], "unidad_medida": f["g_unidad"]}
+            if not compatibles(f, grupo):
+                conn.execute("DELETE FROM producto_grupo WHERE producto_id = %s", (f["id"],))
+                separados += 1
+    return separados
 
 
 def _candidatos(conn: Connection, producto: dict) -> list[dict]:
@@ -285,6 +352,7 @@ def emparejar_por_similitud(
 
 def ejecutar(conn: Connection, embedder, juez: Juez | None, modelo: str) -> Resumen:
     resumen = Resumen()
+    resumen.separados = revisar_uniones_llm(conn)
     resumen.embeddings = calcular_embeddings(conn, embedder)
     productos = conn.execute(_SQL_SIN_GRUPO).fetchall()
     resumen.productos = len(productos)
