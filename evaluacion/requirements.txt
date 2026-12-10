@@ -1,0 +1,5 @@
+# Igual que el servidor MLflow del docker-compose (ghcr.io/mlflow/mlflow:v3.18.0)
+mlflow==3.18.0
+httpx==0.29.0
+psycopg[binary]==3.3.10
+pytest==9.2.0

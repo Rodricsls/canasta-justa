@@ -1,0 +1,4 @@
+# Los 3 modelos candidatos de ADR-005 (ids de OpenRouter), uno por línea.
+google/gemini-2.5-flash-lite
+anthropic/claude-haiku-5.5
+openai/gpt-4.1-mini
