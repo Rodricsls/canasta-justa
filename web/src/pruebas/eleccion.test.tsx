@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { ApiError, type Cotizacion, type ItemCotizado } from "../api";
 import cotizacion from "../api/ejemplos/cotizacion.json";
 import { crearClienteEjemplos } from "../api/ejemplos";
-import { listaConEleccion } from "../lib/eleccion";
+import { listaConEleccion, listaConElecciones } from "../lib/eleccion";
 import { Inicio } from "../paginas/Inicio";
 
 const cotizar = vi.fn();
@@ -37,6 +37,20 @@ describe("listaConEleccion", () => {
       { indice: 2, texto: "jabón", estado: "ambiguo" },
     ];
     expect(listaConEleccion(items, items[1], palma)).toBe("leche, 3 Aceite de palma Real 750 ml, jabón");
+  });
+});
+
+describe("listaConElecciones", () => {
+  it("cambia el texto de todos los ambiguos elegidos en una sola lista", () => {
+    const items: ItemCotizado[] = [
+      { indice: 0, texto: "aceite", estado: "ambiguo" },
+      { indice: 1, texto: "leche", estado: "resuelto" },
+      { indice: 2, texto: "2 jabones", estado: "ambiguo", cantidad: 2 },
+    ];
+    const jabon = { ...palma, grupo_id: 999, nombre: "Jabón Protex 110 g" };
+    expect(listaConElecciones(items, [{ item: items[0], opcion: palma }, { item: items[2], opcion: jabon }])).toBe(
+      "Aceite de palma Real 750 ml, leche, 2 Jabón Protex 110 g",
+    );
   });
 });
 

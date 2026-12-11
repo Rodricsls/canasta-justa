@@ -7,7 +7,9 @@
 - `cotizar_lista` / `cotizar_items`: orquestan base de datos, búsqueda e intérprete.
 """
 
+import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import ROUND_CEILING, Decimal
@@ -23,6 +25,8 @@ from app.unidades import a_unidad_base, redondear
 CANDIDATOS_POR_ITEM = 10
 MAX_UNIDADES = 99
 ZONA = ZoneInfo("America/Guatemala")
+
+log = logging.getLogger(__name__)
 
 
 class SolicitudInvalida(ValueError):
@@ -335,6 +339,33 @@ def cotizar_items(conn: Connection, items: list[dict], cadenas: list[str]) -> di
     return calcular(resueltos, cadenas, hoy())
 
 
+def _palabras(texto: str) -> list[str]:
+    """Minúsculas, sin acentos, solo letras y números."""
+    sin_acentos = unicodedata.normalize("NFKD", texto.lower()).encode("ascii", "ignore").decode()
+    return re.findall(r"[a-z0-9]+", sin_acentos)
+
+
+def es_fragmento(texto: str, lista: str) -> bool:
+    """True si el ítem que devolvió el modelo sale de la lista: todas sus palabras están en ella.
+
+    Defensa ante prompt injection: el modelo debe devolver el fragmento literal (PROMPT_EXTRAER);
+    si devuelve un ítem que la persona no escribió (por una instrucción escondida en la lista o
+    por alucinar), el código lo descarta. Tolera mayúsculas, acentos, puntuación y orden.
+    """
+    literal = " ".join(texto.split()).lower()
+    if literal and literal in " ".join(lista.split()).lower():
+        return True  # también cubre ítems sin palabras, como un emoji
+    palabras = _palabras(texto)
+    return bool(palabras) and set(palabras) <= set(_palabras(lista))
+
+
+def nombres_posibles(texto: str) -> list[str]:
+    """El texto como nombre de producto, con y sin la cantidad delante ("2 Aceite Real 750 ml")."""
+    limpio = " ".join(texto.split())
+    sin_cantidad = re.sub(r"^\d+\s*(?:x\s+)?", "", limpio, flags=re.IGNORECASE)
+    return list(dict.fromkeys(n for n in (limpio, sin_cantidad) if n))
+
+
 def _medida_texto(item) -> str | None:
     if item.medida_valor is None or item.medida_unidad is None:
         return None
@@ -346,7 +377,9 @@ def cotizar_lista(
 ) -> tuple[dict, Uso]:
     """Lista en lenguaje natural: extraer → candidatos → elegir → calcular."""
     extraccion, uso = interprete.extraer(lista, modelo)
-    extraidos = extraccion.items[:50]
+    extraidos = [i for i in extraccion.items if es_fragmento(i.texto, lista)][:50]
+    if len(extraidos) < min(len(extraccion.items), 50):
+        log.warning("Ítems descartados por no salir de la lista: %d", len(extraccion.items) - len(extraidos))
 
     candidatos: dict[int, list[int]] = {}
     for indice, item in enumerate(extraidos):
@@ -386,7 +419,22 @@ def cotizar_lista(
         permitidos = candidatos.get(indice, [])
         validos[indice] = [g for g in dict.fromkeys(eleccion.grupo_ids) if g in permitidos]
 
-    precios = catalogo.precios_por_grupo(conn, sorted({g for ids in validos.values() for g in ids}))
+    # Texto que es exactamente el nombre de un producto del catálogo (lo que escribe la web al
+    # elegir una opción de un ambiguo): se toma ese producto y no vuelve a quedar ambiguo.
+    exactos = catalogo.ids_por_nombre_exacto(conn, [n for i in extraidos for n in nombres_posibles(i.texto)])
+    elegidos: dict[int, int] = {}
+    for indice, extraido in enumerate(extraidos):
+        for nombre in nombres_posibles(extraido.texto):
+            if nombre.lower() in exactos:
+                elegidos[indice] = exactos[nombre.lower()]
+                break
+    faltan = sorted(set(elegidos.values()) - set(grupos))
+    if faltan:
+        grupos.update(catalogo.grupos_por_id(conn, faltan))
+
+    precios = catalogo.precios_por_grupo(
+        conn, sorted({g for ids in validos.values() for g in ids} | set(elegidos.values()))
+    )
     items: list[ItemResuelto | ItemPendiente] = []
     for indice, extraido in enumerate(extraidos):
         cantidad = unidades_pedidas(extraido.texto, extraido.cantidad, extraido.medida_valor)
@@ -395,6 +443,8 @@ def cotizar_lista(
         decision = eleccion.decision if eleccion else "no_encontrado"
         medida = a_unidad_base(extraido.medida_valor, extraido.medida_unidad)
         total = (medida[0] * cantidad, medida[1]) if medida else None
+        if indice in elegidos:
+            ids, decision = [elegidos[indice]], "marca"
 
         if not ids or decision == "no_encontrado":
             items.append(ItemPendiente(indice, extraido.texto, "no_encontrado", cantidad))

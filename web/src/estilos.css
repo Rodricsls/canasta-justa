@@ -221,7 +221,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--lila); width: 
 .opcion-boton { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; text-align: left; min-height: 56px; border: 1px solid var(--borde); background: var(--superficie-2); border-radius: var(--radio-chico); padding: .65rem .85rem; cursor: pointer; color: var(--texto); transition: border-color var(--rapido), background var(--rapido); }
 .opcion-boton:hover:not(:disabled) { border-color: var(--lila); background: var(--superficie-3); }
 .opcion-boton:disabled { opacity: .55; cursor: default; }
-.opcion-boton.opcion-elegida:disabled { opacity: 1; border-color: var(--naranja); }
+.opcion-boton.opcion-elegida { border-color: var(--naranja); background: var(--superficie-3); box-shadow: inset 0 0 0 1px var(--naranja); }
+.opcion-boton.opcion-elegida:disabled { opacity: 1; }
 .opcion-cargando { display: inline-flex; align-items: center; gap: .4rem; color: var(--naranja); font-weight: 500; }
 /* Mientras se recotiza tras elegir, los montos viejos se atenúan: no parecen definitivos. */
 .resultado.recalculando .destacado, .resultado.recalculando .totales, .resultado.recalculando .tabla-contenedor { opacity: .45; transition: opacity var(--rapido); }
