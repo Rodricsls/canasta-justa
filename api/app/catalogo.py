@@ -161,26 +161,34 @@ def grupos_por_id(conn: Connection, ids: list[int]) -> dict[int, dict]:
     return grupos
 
 
-_SQL_NOMBRE_EXACTO = """
-SELECT lower(g.nombre) AS clave, min(g.id) AS id
+_SQL_POR_NOMBRE = """
+SELECT g.id, regexp_replace(lower(g.nombre), '\\s+', ' ', 'g') AS clave, g.cantidad_medida, g.unidad_medida
 FROM grupos g
-WHERE lower(g.nombre) = ANY(%(nombres)s)
+WHERE regexp_replace(lower(g.nombre), '\\s+', ' ', 'g') = ANY(%(nombres)s)
   AND EXISTS (SELECT 1 FROM producto_grupo pg JOIN productos p ON p.id = pg.producto_id
               WHERE pg.grupo_id = g.id AND p.activo)
-GROUP BY lower(g.nombre)
-HAVING count(*) = 1
+ORDER BY g.id
 """
 
 
-def ids_por_nombre_exacto(conn: Connection, nombres: list[str]) -> dict[str, int]:
-    """{nombre en minúsculas: grupo_id} de los nombres que son exactamente un grupo con productos.
+def clave_nombre(nombre: str) -> str:
+    """Nombre comparable: minúsculas y espacios simples (como `clave` en _SQL_POR_NOMBRE)."""
+    return " ".join(nombre.lower().split())
 
-    Si dos grupos comparten el nombre no se devuelve ninguno: el nombre no identifica uno solo.
+
+def grupos_por_nombre(conn: Connection, nombres: list[str]) -> dict[str, list[dict]]:
+    """{clave del nombre: [grupos con productos y ese nombre exacto]} con su presentación formateada.
+
+    Varios grupos pueden compartir el nombre (misma marca, distinto tamaño): quien llama desempata.
     """
-    claves = sorted({n.strip().lower() for n in nombres if n and n.strip()})
+    claves = sorted({clave_nombre(n) for n in nombres if n and n.strip()})
+    salida: dict[str, list[dict]] = {}
     if not claves:
-        return {}
-    return {f["clave"]: f["id"] for f in conn.execute(_SQL_NOMBRE_EXACTO, {"nombres": claves}).fetchall()}
+        return salida
+    for fila in conn.execute(_SQL_POR_NOMBRE, {"nombres": claves}).fetchall():
+        fila["presentacion"] = unidades.formatear_presentacion(fila["cantidad_medida"], fila["unidad_medida"])
+        salida.setdefault(fila["clave"], []).append(fila)
+    return salida
 
 
 def precios_por_grupo(conn: Connection, ids: list[int]) -> dict[int, dict[str, dict]]:

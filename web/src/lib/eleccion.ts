@@ -32,7 +32,20 @@ export function listaConElecciones(items: ItemCotizado[], elecciones: Eleccion[]
       const e = porIndice.get(i.indice);
       if (!e) return i.texto;
       const cantidad = e.item.cantidad ?? 1;
-      return cantidad > 1 ? `${cantidad} ${e.opcion.nombre}` : e.opcion.nombre;
+      const texto = nombreConPresentacion(e.opcion);
+      return cantidad > 1 ? `${cantidad} ${texto}` : texto;
     })
     .join(", ");
+}
+
+/**
+ * Nombre de la opción con su presentación si el nombre no la trae ("Aceite Canola Mazola 946 ml").
+ * Varias opciones pueden compartir el nombre (misma marca, distinto tamaño): así se distinguen en
+ * pantalla y la API sabe cuál se eligió.
+ */
+export function nombreConPresentacion(opcion: Pick<GrupoResumen, "nombre" | "presentacion">): string {
+  const p = opcion.presentacion?.trim();
+  if (!p) return opcion.nombre;
+  const sinEspacios = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+  return sinEspacios(opcion.nombre).includes(sinEspacios(p)) ? opcion.nombre : `${opcion.nombre} ${p}`;
 }

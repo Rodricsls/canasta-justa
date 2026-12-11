@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Cotizacion, GrupoResumen } from "../api";
-import type { Eleccion } from "../lib/eleccion";
+import { type Eleccion, nombreConPresentacion } from "../lib/eleccion";
 import { Cargando } from "./Estados";
 import { fecha, pct, q, unidad } from "../lib/formato";
 import { useCadenas } from "../lib/hooks";
@@ -106,7 +106,7 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
                       disabled={!alElegir || eligiendo}
                       onClick={() => elegir(it.indice, o)}
                     >
-                      <strong>{o.nombre}</strong>
+                      <strong>{nombreConPresentacion(o)}</strong>
                       {esta ? (
                         <small className="opcion-cargando">
                           <span className="spinner" aria-hidden="true" /> Recalculando…
