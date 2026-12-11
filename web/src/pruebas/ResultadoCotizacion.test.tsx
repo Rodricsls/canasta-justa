@@ -36,4 +36,24 @@ describe("ResultadoCotizacion", () => {
     await userEvent.click(screen.getByRole("button", { name: /Aceite de palma Real/ }));
     expect(alElegir).toHaveBeenCalledWith(expect.objectContaining({ texto: "aceite" }), expect.objectContaining({ grupo_id: 311 }));
   });
+
+  it("si la lista no tiene productos (texto que no es una lista) lo dice y no muestra totales en Q0.00", async () => {
+    const vacia = {
+      ...cotizacion,
+      items: [],
+      por_cadena: cotizacion.por_cadena.map((t) => ({ ...t, total_comparable: 0, total_disponible: 0, faltantes: [] })),
+      tienda_unica: { cadena_id: "", total_comparable: 0, ahorro_vs_mas_cara: 0, ahorro_pct: 0 },
+      combinacion: { total: 0, ahorro_adicional: 0, asignacion: [] },
+      pendientes: { ambiguos: [], no_encontrados: [] },
+    } as Cotizacion;
+    render(
+      <MemoryRouter>
+        <ResultadoCotizacion cotizacion={vacia} acciones={<button type="button">Guardar</button>} />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("No encontramos productos en tu lista.")).toBeInTheDocument();
+    expect(screen.queryByText("Tiene todo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Q0.00")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
+  });
 });

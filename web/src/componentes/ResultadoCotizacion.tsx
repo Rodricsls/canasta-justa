@@ -61,13 +61,18 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
               <strong>No hay productos que estén en todas las cadenas para comparar.</strong>
               <p className="texto-suave">Abajo ves en qué cadena hay cada uno y cuánto cuesta.</p>
             </>
+          ) : c.items.length === 0 ? (
+            <>
+              <strong>No encontramos productos en tu lista.</strong>
+              <p className="texto-suave">Escribe lo que comprarías en el súper, por ejemplo: 2 litros de leche, arroz, papel higiénico.</p>
+            </>
           ) : (
             <>
               <strong>Todavía no hay productos para comparar.</strong>
               <p className="texto-suave">Resuelve los pendientes de abajo o escribe la lista de otra forma.</p>
             </>
           )}
-          {acciones && <div className="fila">{acciones}</div>}
+          {acciones && c.items.length > 0 && <div className="fila">{acciones}</div>}
         </div>
       )}
 
@@ -150,7 +155,7 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
         </div>
       )}
 
-      {c.por_cadena.length > 0 && (
+      {c.por_cadena.length > 0 && resueltos.length > 0 && (
         <div className="totales">
           {cadenasOrden.map((t) => (
             <div key={t.cadena_id} className={`tarjeta total${t.cadena_id === c.tienda_unica.cadena_id && hayTienda ? " total-ganador" : ""}`}>
