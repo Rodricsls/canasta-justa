@@ -72,7 +72,8 @@ def avisos_entre(anterior: dict | None, actual: dict, nombres: dict[str, str], u
     antes = anterior["tienda_unica"]["cadena_id"]
     ahora = actual["tienda_unica"]["cadena_id"]
 
-    if antes != ahora and antes in hoy:
+    # "" = sin tienda única (ningún producto en todas las cadenas): no hay cambio ni variación que avisar
+    if antes != ahora and antes in hoy and ahora in hoy:
         diferencia = redondear(hoy[antes] - hoy[ahora])
         if diferencia > 0:
             avisos.append({

@@ -211,9 +211,13 @@ def calcular(items: list[ItemResuelto | ItemPendiente], cadenas: list[str], fech
             if item.indice in ids_comparables:
                 totales[c] += opcion.costo
 
-    unica = min(cadenas, key=lambda c: (totales[c], c))
-    mas_cara = max(totales.values()) if totales else Decimal(0)
-    ahorro = mas_cara - totales[unica]
+    # Sin ningún producto que esté en todas las cadenas no hay compra completa que comparar: todos
+    # los totales comparables son 0 y elegir una ganadora señalaría una cadena donde falta lo
+    # pedido. La tienda única queda vacía ("") y la interfaz explica por qué.
+    unica = min(cadenas, key=lambda c: (totales[c], c)) if comparables else ""
+    total_unica = totales[unica] if unica else Decimal(0)
+    mas_cara = max(totales.values()) if comparables else Decimal(0)
+    ahorro = mas_cara - total_unica
     ahorro_pct = redondear(ahorro / mas_cara * 100) if mas_cara > 0 else Decimal(0)
 
     asignacion = []
@@ -285,13 +289,13 @@ def calcular(items: list[ItemResuelto | ItemPendiente], cadenas: list[str], fech
         ],
         "tienda_unica": {
             "cadena_id": unica,
-            "total_comparable": _f(totales[unica]),
+            "total_comparable": _f(total_unica),
             "ahorro_vs_mas_cara": _f(ahorro),
             "ahorro_pct": float(ahorro_pct),
         },
         "combinacion": {
             "total": _f(total_combinacion),
-            "ahorro_adicional": _f(totales[unica] - total_combinacion),
+            "ahorro_adicional": _f(total_unica - total_combinacion),
             "asignacion": asignacion,
         },
         "pendientes": {

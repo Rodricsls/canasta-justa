@@ -19,7 +19,7 @@ INSERT INTO precios (producto_id, fecha, precio, disponible) VALUES
 def resultado(tienda, totales, items=()):
     """Cotización guardada mínima para la función pura."""
     return {
-        "tienda_unica": {"cadena_id": tienda, "total_comparable": totales[tienda]},
+        "tienda_unica": {"cadena_id": tienda, "total_comparable": totales.get(tienda, 0)},
         "por_cadena": [{"cadena_id": c, "total_comparable": t} for c, t in totales.items()],
         "items": [
             {"grupo_id": g, "nombre": n,
@@ -64,6 +64,14 @@ def test_variacion_sobre_y_bajo_el_umbral():
     poco = recotizar.avisos_entre(antes, resultado("latorre", {"walmart": 60, "latorre": 53.00}), NOMBRES, UMBRAL)
     assert poco == []
 
+
+
+def test_sin_tienda_unica_no_avisa_cambio_ni_falla():
+    """Una canasta sin productos en todas las cadenas tiene tienda única "" (sin ganadora)."""
+    con_tienda = resultado("walmart", {"walmart": 10, "latorre": 11})
+    sin_tienda = resultado("", {"walmart": 0, "latorre": 0})
+    assert "cambio_tienda" not in tipos(recotizar.avisos_entre(con_tienda, sin_tienda, NOMBRES, UMBRAL))
+    assert "cambio_tienda" not in tipos(recotizar.avisos_entre(sin_tienda, con_tienda, NOMBRES, UMBRAL))
 
 def test_no_disponible_junta_productos():
     disp = {"walmart": True, "latorre": True}

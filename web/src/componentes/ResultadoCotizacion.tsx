@@ -50,8 +50,17 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
         </div>
       ) : (
         <div className="tarjeta">
-          <strong>Todavía no hay productos para comparar.</strong>
-          <p className="texto-suave">Resuelve los pendientes de abajo o escribe la lista de otra forma.</p>
+          {resueltos.length > 0 ? (
+            <>
+              <strong>No hay productos que estén en todas las cadenas para comparar.</strong>
+              <p className="texto-suave">Abajo ves en qué cadena hay cada uno y cuánto cuesta.</p>
+            </>
+          ) : (
+            <>
+              <strong>Todavía no hay productos para comparar.</strong>
+              <p className="texto-suave">Resuelve los pendientes de abajo o escribe la lista de otra forma.</p>
+            </>
+          )}
           {acciones && <div className="fila">{acciones}</div>}
         </div>
       )}

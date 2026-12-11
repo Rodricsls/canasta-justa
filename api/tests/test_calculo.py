@@ -78,7 +78,8 @@ def test_sin_items_comparables_no_divide_entre_cero():
     items = [ItemResuelto(0, "a", "A", 1, 1, {"walmart": op("10.00"), "latorre": None}), ItemPendiente(1, "x", "no_encontrado")]
     r = calcular(items, ["walmart", "latorre"], F)
     assert all(c["total_comparable"] == 0.0 for c in r["por_cadena"])
-    assert r["tienda_unica"]["ahorro_pct"] == 0.0
+    # sin compra completa que comparar no hay ganadora: antes salía la cadena donde falta el producto
+    assert r["tienda_unica"] == {"cadena_id": "", "total_comparable": 0.0, "ahorro_vs_mas_cara": 0.0, "ahorro_pct": 0.0}
     assert r["combinacion"] == {"total": 0.0, "ahorro_adicional": 0.0, "asignacion": []}
     walmart = next(c for c in r["por_cadena"] if c["cadena_id"] == "walmart")
     assert walmart["total_disponible"] == 10.0
