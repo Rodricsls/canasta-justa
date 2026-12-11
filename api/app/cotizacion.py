@@ -7,7 +7,9 @@
 - `cotizar_lista` / `cotizar_items`: orquestan base de datos, búsqueda e intérprete.
 """
 
+import logging
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import ROUND_CEILING, Decimal
@@ -23,6 +25,8 @@ from app.unidades import a_unidad_base, redondear
 CANDIDATOS_POR_ITEM = 10
 MAX_UNIDADES = 99
 ZONA = ZoneInfo("America/Guatemala")
+
+log = logging.getLogger(__name__)
 
 
 class SolicitudInvalida(ValueError):
@@ -335,6 +339,26 @@ def cotizar_items(conn: Connection, items: list[dict], cadenas: list[str]) -> di
     return calcular(resueltos, cadenas, hoy())
 
 
+def _palabras(texto: str) -> list[str]:
+    """Minúsculas, sin acentos, solo letras y números."""
+    sin_acentos = unicodedata.normalize("NFKD", texto.lower()).encode("ascii", "ignore").decode()
+    return re.findall(r"[a-z0-9]+", sin_acentos)
+
+
+def es_fragmento(texto: str, lista: str) -> bool:
+    """True si el ítem que devolvió el modelo sale de la lista: todas sus palabras están en ella.
+
+    Defensa ante prompt injection: el modelo debe devolver el fragmento literal (PROMPT_EXTRAER);
+    si devuelve un ítem que la persona no escribió (por una instrucción escondida en la lista o
+    por alucinar), el código lo descarta. Tolera mayúsculas, acentos, puntuación y orden.
+    """
+    literal = " ".join(texto.split()).lower()
+    if literal and literal in " ".join(lista.split()).lower():
+        return True  # también cubre ítems sin palabras, como un emoji
+    palabras = _palabras(texto)
+    return bool(palabras) and set(palabras) <= set(_palabras(lista))
+
+
 def _medida_texto(item) -> str | None:
     if item.medida_valor is None or item.medida_unidad is None:
         return None
@@ -346,7 +370,9 @@ def cotizar_lista(
 ) -> tuple[dict, Uso]:
     """Lista en lenguaje natural: extraer → candidatos → elegir → calcular."""
     extraccion, uso = interprete.extraer(lista, modelo)
-    extraidos = extraccion.items[:50]
+    extraidos = [i for i in extraccion.items if es_fragmento(i.texto, lista)][:50]
+    if len(extraidos) < min(len(extraccion.items), 50):
+        log.warning("Ítems descartados por no salir de la lista: %d", len(extraccion.items) - len(extraidos))
 
     candidatos: dict[int, list[int]] = {}
     for indice, item in enumerate(extraidos):
