@@ -140,6 +140,27 @@ def test_ambiguo_con_opciones_fuera_de_los_totales(cliente):
     assert all(c["total_comparable"] == 0 and c["faltantes"] == [] for c in r["por_cadena"])
 
 
+
+def test_opcion_elegida_no_vuelve_a_ser_ambigua(cliente):
+    """La web re-cotiza con el nombre exacto de la opción elegida: el código la toma aunque el
+    modelo vuelva a dudar, también con la cantidad delante; los otros ambiguos siguen pendientes."""
+    interprete = InterpreteGuionado(
+        [
+            extraido("2 Arroz Gallo Dorado 1 lb", "arroz", "Gallo Dorado", 2),
+            extraido("leche", "leche entera"),
+        ],
+        {"arroz": ("ambiguo", [9006, 9007], None), "leche entera": ("ambiguo", [9001, 9005], None)},
+    )
+    from app.ia import obtener_interprete
+    from app.main import app
+
+    app.dependency_overrides[obtener_interprete] = lambda: interprete
+    r = cotizar(cliente, lista="2 Arroz Gallo Dorado 1 lb, leche").json()
+    arroz, leche = r["items"]
+    assert arroz["estado"] == "resuelto" and arroz["grupo_id"] == 9007 and arroz["cantidad"] == 2
+    assert leche["estado"] == "ambiguo"
+    assert r["pendientes"]["ambiguos"] == [1]
+
 def test_marca_con_varias_presentaciones_sin_medida_es_ambiguo(cliente):
     interprete = InterpreteGuionado([extraido("leche La Vaquita", "leche entera", "La Vaquita")],
                                     {"leche entera": ("marca", [9001, 9005], None)})
