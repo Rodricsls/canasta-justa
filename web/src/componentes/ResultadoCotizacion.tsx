@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Cotizacion, GrupoResumen, ItemCotizado } from "../api";
+import { Cargando } from "./Estados";
 import { fecha, pct, q, unidad } from "../lib/formato";
 import { useCadenas } from "../lib/hooks";
 
@@ -21,9 +22,14 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
   const textoDe = (indice: number) => c.items.find((i) => i.indice === indice)?.nombre ?? c.items.find((i) => i.indice === indice)?.texto ?? `#${indice}`;
   const cadenasOrden = [...c.por_cadena].sort((a, b) => a.total_comparable - b.total_comparable);
   const hayTienda = resueltos.length > 0 && c.tienda_unica.cadena_id;
+  // Opción que la persona tocó mientras se recotiza (~7 s): se marca con un spinner.
+  const [elegida, setElegida] = useState<string>();
+  useEffect(() => {
+    if (!eligiendo) setElegida(undefined);
+  }, [eligiendo]);
 
   return (
-    <section className="resultado" aria-label="Resultado de la cotización">
+    <section className={`resultado${eligiendo ? " recalculando" : ""}`} aria-label="Resultado de la cotización" aria-busy={eligiendo || undefined}>
       {hayTienda ? (
         <div className="tarjeta destacado">
           <p className="sobretitulo">La compra completa te sale más barata en</p>
@@ -76,25 +82,36 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
               <div className="opciones">
                 {(it.opciones ?? []).map((o) => {
                   const barato = o.precios.filter((p) => p.disponible && p.precio != null).sort((a, b) => (a.precio ?? 0) - (b.precio ?? 0))[0];
+                  const clave = `${it.indice}-${o.grupo_id}`;
+                  const esta = eligiendo && elegida === clave;
                   return (
                     <button
                       key={o.grupo_id}
                       type="button"
-                      className="opcion-boton"
+                      className={`opcion-boton${esta ? " opcion-elegida" : ""}`}
                       disabled={!alElegir || eligiendo}
-                      onClick={() => alElegir?.(it, o)}
+                      onClick={() => {
+                        setElegida(clave);
+                        alElegir?.(it, o);
+                      }}
                     >
                       <strong>{o.nombre}</strong>
-                      <small className="texto-suave">
-                        {barato ? `desde ${q(barato.precio)} ${unidad(barato.precio_unitario, barato.unidad_referencia) && `· ${unidad(barato.precio_unitario, barato.unidad_referencia)}`}` : "sin precio hoy"}
-                      </small>
+                      {esta ? (
+                        <small className="opcion-cargando">
+                          <span className="spinner" aria-hidden="true" /> Recalculando…
+                        </small>
+                      ) : (
+                        <small className="texto-suave">
+                          {barato ? `desde ${q(barato.precio)} ${unidad(barato.precio_unitario, barato.unidad_referencia) && `· ${unidad(barato.precio_unitario, barato.unidad_referencia)}`}` : "sin precio hoy"}
+                        </small>
+                      )}
                     </button>
                   );
                 })}
               </div>
             </div>
           ))}
-          {eligiendo && <p className="texto-suave" role="status">Recalculando con tu elección…</p>}
+          {eligiendo && <Cargando texto="Recalculando con tu elección…" />}
         </div>
       )}
 

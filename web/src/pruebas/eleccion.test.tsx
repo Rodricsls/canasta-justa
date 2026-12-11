@@ -63,6 +63,9 @@ describe("Inicio: elegir una opción de un ambiguo", () => {
 
     expect(cotizar).toHaveBeenLastCalledWith({ lista: LISTA_ELEGIDA });
     expect(screen.getByRole("status")).toHaveTextContent("Recalculando con tu elección");
+    // la opción tocada muestra que está cargando y los montos viejos quedan marcados como ocupados
+    expect(screen.getByRole("button", { name: /Aceite de palma Real/ })).toHaveTextContent("Recalculando…");
+    expect(screen.getByRole("region", { name: "Resultado de la cotización" })).toHaveAttribute("aria-busy", "true");
     terminar(resuelta);
     expect(await screen.findByLabelText("Tu lista de compras")).toHaveValue(LISTA_ELEGIDA);
     expect(screen.queryByRole("button", { name: /Aceite de palma Real/ })).not.toBeInTheDocument();
