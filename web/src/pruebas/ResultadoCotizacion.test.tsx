@@ -34,7 +34,29 @@ describe("ResultadoCotizacion", () => {
     expect(screen.getByText(/Dividir la compra no te ahorra más/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: /Aceite de palma Real/ }));
-    expect(alElegir).toHaveBeenCalledWith(expect.objectContaining({ texto: "aceite" }), expect.objectContaining({ grupo_id: 311 }));
+    // con un solo ambiguo, elegir recalcula de inmediato
+    expect(alElegir).toHaveBeenCalledWith([
+      { item: expect.objectContaining({ texto: "aceite" }), opcion: expect.objectContaining({ grupo_id: 311 }) },
+    ]);
+  });
+
+  it("con varios ambiguos junta las elecciones y recalcula una sola vez", async () => {
+    const aceite = (cotizacion as Cotizacion).items.find((i) => i.texto === "aceite")!;
+    const jabon = { ...aceite, indice: 9, texto: "jabón", opciones: aceite.opciones!.map((o) => ({ ...o, grupo_id: o.grupo_id + 1000, nombre: `Jabón ${o.grupo_id}` })) };
+    const dos = { ...cotizacion, items: [...(cotizacion as Cotizacion).items, jabon] } as Cotizacion;
+    const alElegir = vi.fn();
+    render(
+      <MemoryRouter>
+        <ResultadoCotizacion cotizacion={dos} alElegir={alElegir} />
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: /Aceite de palma Real/ }));
+    expect(alElegir).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /Aceite de palma Real/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/Elegiste 1 de 2/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Jabón 311/ }));
+    expect(alElegir).toHaveBeenCalledTimes(1);
+    expect(alElegir.mock.calls[0][0].map((e: { opcion: { grupo_id: number } }) => e.opcion.grupo_id)).toEqual([311, 1311]);
   });
 
   it("si la lista no tiene productos (texto que no es una lista) lo dice y no muestra totales en Q0.00", async () => {

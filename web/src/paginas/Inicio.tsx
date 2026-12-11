@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { api, type Cotizacion, type GrupoResumen, type ItemCotizado, type ResultadoImagen } from "../api";
+import { api, type Cotizacion, type GrupoResumen, type ResultadoImagen } from "../api";
 import { Cargando, EsqueletoResultado, MensajeError, Vacio } from "../componentes/Estados";
 import { GuardarCanasta } from "../componentes/GuardarCanasta";
 import { ResultadoCotizacion } from "../componentes/ResultadoCotizacion";
 import { TarjetaProducto } from "../componentes/TarjetaProducto";
-import { listaConEleccion } from "../lib/eleccion";
+import { type Eleccion, listaConElecciones } from "../lib/eleccion";
 
 type Modo = "lista" | "buscar" | "foto";
 const MODOS: { id: Modo; texto: string }[] = [
@@ -87,11 +87,11 @@ function CotizarLista() {
     }
   };
 
-  // Al elegir una opción de un ambiguo, se re-cotiza la lista con el texto del ambiguo cambiado
-  // por la opción (ver listaConEleccion). Es una llamada más al modelo (~3 s).
-  const elegir = async (item: ItemCotizado, opcion: GrupoResumen) => {
-    if (!cot) return;
-    const nuevaLista = listaConEleccion(cot.items, item, opcion);
+  // Al elegir las opciones de los ambiguos, se re-cotiza una sola vez la lista con el texto de
+  // cada ambiguo cambiado por su opción (ver listaConElecciones). Es una llamada más al modelo.
+  const elegir = async (elecciones: Eleccion[]) => {
+    if (!cot || elecciones.length === 0) return;
+    const nuevaLista = listaConElecciones(cot.items, elecciones);
     setEligiendo(true);
     setError(undefined);
     try {

@@ -12,12 +12,27 @@ import type { GrupoResumen, ItemCotizado } from "../api";
  * API los vuelve a devolver como ambiguos.
  */
 export function listaConEleccion(items: ItemCotizado[], elegido: ItemCotizado, opcion: GrupoResumen): string {
+  return listaConElecciones(items, [{ item: elegido, opcion }]);
+}
+
+export interface Eleccion {
+  item: ItemCotizado;
+  opcion: GrupoResumen;
+}
+
+/**
+ * Varias elecciones a la vez (una por ambiguo): una sola recotización. La API toma el nombre
+ * exacto de la opción como ese producto, así que lo elegido no vuelve a quedar ambiguo.
+ */
+export function listaConElecciones(items: ItemCotizado[], elecciones: Eleccion[]): string {
+  const porIndice = new Map(elecciones.map((e) => [e.item.indice, e]));
   return [...items]
     .sort((a, b) => a.indice - b.indice)
     .map((i) => {
-      if (i.indice !== elegido.indice) return i.texto;
-      const cantidad = elegido.cantidad ?? 1;
-      return cantidad > 1 ? `${cantidad} ${opcion.nombre}` : opcion.nombre;
+      const e = porIndice.get(i.indice);
+      if (!e) return i.texto;
+      const cantidad = e.item.cantidad ?? 1;
+      return cantidad > 1 ? `${cantidad} ${e.opcion.nombre}` : e.opcion.nombre;
     })
     .join(", ");
 }

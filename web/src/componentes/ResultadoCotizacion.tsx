@@ -1,14 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { Cotizacion, GrupoResumen, ItemCotizado } from "../api";
+import type { Cotizacion, GrupoResumen } from "../api";
+import type { Eleccion } from "../lib/eleccion";
 import { Cargando } from "./Estados";
 import { fecha, pct, q, unidad } from "../lib/formato";
 import { useCadenas } from "../lib/hooks";
 
 interface Props {
   cotizacion: Cotizacion;
-  /** Si se pasa, los ambiguos muestran sus opciones como botones. */
-  alElegir?: (item: ItemCotizado, opcion: GrupoResumen) => void;
+  /** Si se pasa, los ambiguos muestran sus opciones como botones. Recibe una elección por ambiguo. */
+  alElegir?: (elecciones: Eleccion[]) => void;
   eligiendo?: boolean;
   acciones?: ReactNode;
 }
@@ -22,11 +23,18 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
   const textoDe = (indice: number) => c.items.find((i) => i.indice === indice)?.nombre ?? c.items.find((i) => i.indice === indice)?.texto ?? `#${indice}`;
   const cadenasOrden = [...c.por_cadena].sort((a, b) => a.total_comparable - b.total_comparable);
   const hayTienda = resueltos.length > 0 && c.tienda_unica.cadena_id;
-  // Opción que la persona tocó mientras se recotiza (~7 s): se marca con un spinner.
-  const [elegida, setElegida] = useState<string>();
-  useEffect(() => {
-    if (!eligiendo) setElegida(undefined);
-  }, [eligiendo]);
+  // Una opción por ambiguo. Con todos elegidos se recotiza una sola vez (~7 s); antes, la
+  // persona puede recalcular con lo que lleve. Se limpia con cada cotización nueva.
+  const [seleccion, setSeleccion] = useState<Record<number, GrupoResumen>>({});
+  useEffect(() => setSeleccion({}), [c]);
+  const elecciones = (sel: Record<number, GrupoResumen>): Eleccion[] =>
+    ambiguos.filter((a) => sel[a.indice]).map((a) => ({ item: a, opcion: sel[a.indice] }));
+  const elegir = (indice: number, opcion: GrupoResumen) => {
+    const nueva = { ...seleccion, [indice]: opcion };
+    setSeleccion(nueva);
+    if (ambiguos.every((a) => nueva[a.indice])) alElegir?.(elecciones(nueva));
+  };
+  const elegidos = ambiguos.filter((a) => seleccion[a.indice]).length;
 
   return (
     <section className={`resultado${eligiendo ? " recalculando" : ""}`} aria-label="Resultado de la cotización" aria-busy={eligiendo || undefined}>
@@ -87,18 +95,16 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
               <div className="opciones">
                 {(it.opciones ?? []).map((o) => {
                   const barato = o.precios.filter((p) => p.disponible && p.precio != null).sort((a, b) => (a.precio ?? 0) - (b.precio ?? 0))[0];
-                  const clave = `${it.indice}-${o.grupo_id}`;
-                  const esta = eligiendo && elegida === clave;
+                  const marcada = seleccion[it.indice]?.grupo_id === o.grupo_id;
+                  const esta = eligiendo && marcada;
                   return (
                     <button
                       key={o.grupo_id}
                       type="button"
-                      className={`opcion-boton${esta ? " opcion-elegida" : ""}`}
+                      className={`opcion-boton${marcada ? " opcion-elegida" : ""}`}
+                      aria-pressed={marcada}
                       disabled={!alElegir || eligiendo}
-                      onClick={() => {
-                        setElegida(clave);
-                        alElegir?.(it, o);
-                      }}
+                      onClick={() => elegir(it.indice, o)}
                     >
                       <strong>{o.nombre}</strong>
                       {esta ? (
@@ -116,6 +122,18 @@ export function ResultadoCotizacion({ cotizacion: c, alElegir, eligiendo, accion
               </div>
             </div>
           ))}
+          {ambiguos.length > 1 && !eligiendo && (
+            <div className="fila fila-separada">
+              <span className="texto-suave chico">
+                Elegiste {elegidos} de {ambiguos.length}. Al elegir todos, recalculamos.
+              </span>
+              {elegidos > 0 && (
+                <button type="button" className="boton" onClick={() => alElegir?.(elecciones(seleccion))}>
+                  Recalcular con lo elegido
+                </button>
+              )}
+            </div>
+          )}
           {eligiendo && <Cargando texto="Recalculando con tu elección…" />}
         </div>
       )}
