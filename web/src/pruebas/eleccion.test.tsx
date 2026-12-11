@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { ApiError, type Cotizacion, type ItemCotizado } from "../api";
 import cotizacion from "../api/ejemplos/cotizacion.json";
 import { crearClienteEjemplos } from "../api/ejemplos";
-import { listaConEleccion, listaConElecciones } from "../lib/eleccion";
+import { listaConEleccion, listaConElecciones, nombreConPresentacion } from "../lib/eleccion";
 import { Inicio } from "../paginas/Inicio";
 
 const cotizar = vi.fn();
@@ -47,10 +47,19 @@ describe("listaConElecciones", () => {
       { indice: 1, texto: "leche", estado: "resuelto" },
       { indice: 2, texto: "2 jabones", estado: "ambiguo", cantidad: 2 },
     ];
-    const jabon = { ...palma, grupo_id: 999, nombre: "Jabón Protex 110 g" };
+    const jabon = { ...palma, grupo_id: 999, nombre: "Jabón Protex 110 g", presentacion: "110 g" };
     expect(listaConElecciones(items, [{ item: items[0], opcion: palma }, { item: items[2], opcion: jabon }])).toBe(
       "Aceite de palma Real 750 ml, leche, 2 Jabón Protex 110 g",
     );
+  });
+});
+
+describe("nombreConPresentacion", () => {
+  it("agrega la presentación solo si el nombre no la trae", () => {
+    expect(nombreConPresentacion({ nombre: "Aceite Canola Mazola", presentacion: "946 ml" })).toBe("Aceite Canola Mazola 946 ml");
+    expect(nombreConPresentacion({ nombre: "Aceite de palma Real 750 ml", presentacion: "750 ml" })).toBe("Aceite de palma Real 750 ml");
+    expect(nombreConPresentacion({ nombre: "Arroz Gallo Dorado 1kg", presentacion: "1 kg" })).toBe("Arroz Gallo Dorado 1kg");
+    expect(nombreConPresentacion({ nombre: "Huevos", presentacion: null })).toBe("Huevos");
   });
 });
 

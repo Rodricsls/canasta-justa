@@ -359,11 +359,34 @@ def es_fragmento(texto: str, lista: str) -> bool:
     return bool(palabras) and set(palabras) <= set(_palabras(lista))
 
 
-def nombres_posibles(texto: str) -> list[str]:
-    """El texto como nombre de producto, con y sin la cantidad delante ("2 Aceite Real 750 ml")."""
+def nombres_posibles(texto: str) -> list[tuple[str, str | None]]:
+    """(nombre, presentación) que puede ser el texto: con y sin la cantidad delante y, si termina
+    en una medida, también el nombre sin ella ("Aceite Canola Mazola 946 ml" -> "946 ml")."""
     limpio = " ".join(texto.split())
     sin_cantidad = re.sub(r"^\d+\s*(?:x\s+)?", "", limpio, flags=re.IGNORECASE)
-    return list(dict.fromkeys(n for n in (limpio, sin_cantidad) if n))
+    salida: list[tuple[str, str | None]] = []
+    for nombre in dict.fromkeys(n for n in (limpio, sin_cantidad) if n):
+        salida.append((nombre, None))
+        medida = re.match(r"^(.*\S)\s+(\d+(?:[.,]\d+)?\s*[^\W\d]+)$", nombre)
+        if medida:
+            salida.append((medida.group(1), medida.group(2).replace(",", ".")))
+    return salida
+
+
+def grupo_por_nombre(texto: str, por_nombre: dict[str, list[dict]]) -> int | None:
+    """El grupo que nombra el texto (lo que escribe la web al elegir una opción), o None.
+
+    Solo si identifica un grupo: nombre exacto único, o nombre repetido desempatado por la
+    presentación del final del texto. Si no, decide el modelo como siempre.
+    """
+    for nombre, presentacion in nombres_posibles(texto):
+        grupos = por_nombre.get(catalogo.clave_nombre(nombre), [])
+        if presentacion is not None:
+            clave = catalogo.clave_nombre(presentacion).replace(" ", "")
+            grupos = [g for g in grupos if (g["presentacion"] or "").lower().replace(" ", "") == clave]
+        if len(grupos) == 1:
+            return grupos[0]["id"]
+    return None
 
 
 def _medida_texto(item) -> str | None:
@@ -421,13 +444,14 @@ def cotizar_lista(
 
     # Texto que es exactamente el nombre de un producto del catálogo (lo que escribe la web al
     # elegir una opción de un ambiguo): se toma ese producto y no vuelve a quedar ambiguo.
-    exactos = catalogo.ids_por_nombre_exacto(conn, [n for i in extraidos for n in nombres_posibles(i.texto)])
+    por_nombre = catalogo.grupos_por_nombre(
+        conn, [nombre for i in extraidos for nombre, _ in nombres_posibles(i.texto)]
+    )
     elegidos: dict[int, int] = {}
     for indice, extraido in enumerate(extraidos):
-        for nombre in nombres_posibles(extraido.texto):
-            if nombre.lower() in exactos:
-                elegidos[indice] = exactos[nombre.lower()]
-                break
+        grupo_id = grupo_por_nombre(extraido.texto, por_nombre)
+        if grupo_id is not None:
+            elegidos[indice] = grupo_id
     faltan = sorted(set(elegidos.values()) - set(grupos))
     if faltan:
         grupos.update(catalogo.grupos_por_id(conn, faltan))
