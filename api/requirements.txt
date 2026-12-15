@@ -1,9 +1,9 @@
 # Versiones fijas. Lo pesado de IA (PyTorch, sentence-transformers) va en requirements-ia.txt.
-fastapi==0.165.2
-uvicorn==0.55.0
+fastapi==0.168.0
+uvicorn==0.56.0
 pydantic==2.14.4
-psycopg[binary]==3.3.9
+psycopg[binary]==3.3.10
 psycopg-pool==3.3.4
-openai==3.66.0
+openai==3.68.0
 tzdata==2026.6
 python-multipart==0.0.34
