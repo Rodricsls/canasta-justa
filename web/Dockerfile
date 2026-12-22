@@ -8,7 +8,7 @@ COPY . .
 RUN npm test && npm run build
 
 # Etapa 2: nginx sirve los estáticos en el puerto 8080. config.js se genera al arrancar.
-FROM nginx:1.30.8-alpine
+FROM nginx:1.30.9-alpine
 
 # Parches de seguridad del sistema base (Trivy bloquea CVEs HIGH/CRITICAL con arreglo)
 RUN apk upgrade --no-cache
