@@ -7,11 +7,13 @@ avisa si el total cambia. ¿No sabes cómo se llama un producto? Búscalo con un
 
 Proyecto del Hackathon de Product Development · Universidad Galileo · 2026.
 
-**Pruébala en línea:** https://ca-canasta-web.victorioushill-b605f5bf.canadacentral.azurecontainerapps.io
-· API y su documentación: https://ca-canasta-api.victorioushill-b605f5bf.canadacentral.azurecontainerapps.io/docs
+> **La versión en línea ya no está disponible.** Estuvo publicada en Azure durante el
+> hackathon y la infraestructura se destruyó el 2026-12-28 al terminar. Para probarla, levántala
+> en local con un comando (abajo): trae los datos precargados.
 
-Cubre abarrotes, limpieza y cuidado personal de **Walmart** y **La Torre**, con precios
-recolectados cada madrugada.
+Cubre abarrotes, limpieza y cuidado personal de **Walmart** y **La Torre**. En la nube, los
+precios se recolectaban cada madrugada; el repo guarda las fotografías del 9 y el 10 de
+diciembre de 2026.
 
 ## Levantar todo con un comando
 
@@ -82,6 +84,11 @@ Container Apps (api, web y jobs diarios), PostgreSQL Flexible privado con pgvect
 Registry, Key Vault con identidades administradas, Log Analytics y alerta de presupuesto, todo
 con Terraform. El despliegue se lanza a mano desde Actions sobre `main`, con aprobación y autenticación
 OIDC (sin contraseñas en GitHub). Instrucciones: [`infra/bootstrap/README.md`](infra/bootstrap/README.md).
+
+Esta infraestructura se destruyó el 2026-12-28 (`terraform destroy` del producto y del
+bootstrap). El workflow de despliegue queda desactivado: para volver a desplegar, aplicar de
+nuevo `infra/bootstrap`, actualizar las variables del repo en GitHub y definir la variable
+`DESPLIEGUE_ACTIVO=true`.
 
 ## Seguridad
 
